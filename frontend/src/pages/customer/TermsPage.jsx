@@ -27,7 +27,6 @@ export const TERMS_SECTIONS = [
   { id: "eligibility", label: "Client Accounts", icon: UserCheck },
   { id: "orders", label: "Orders & Bespoke Specs", icon: ShoppingBag },
   { id: "payments", label: "Offline Payment Terms", icon: CreditCard },
-  { id: "site-visits", label: "Site Surveys & Visits", icon: Ruler },
   { id: "installation", label: "Certified Installation", icon: Wrench },
   { id: "delivery", label: "Delivery & Returns", icon: Truck },
   { id: "intellectual", label: "Intellectual Property", icon: ShieldAlert },
@@ -86,7 +85,7 @@ const TermsPage = () => {
           </h1>
 
           <p className="font-sans text-stone-200 text-xs sm:text-base font-light max-w-xl mx-auto">
-            Terms Governing Product Purchases, Site Visits, and Certified Turnkey Installation
+            Terms Governing Product Purchases and Certified Turnkey Installation
           </p>
 
           <p className="text-[11px] font-mono text-stone-400 tracking-wider pt-2">
@@ -149,11 +148,11 @@ const TermsPage = () => {
                 <p>
                   Welcome to <strong>BEYOND INTERIORS</strong>. These Terms of Service constitute a legally
                   binding agreement between you ("Customer", "Client") and BEYOND INTERIORS regarding your
-                  use of our website, product purchases, pre-purchase site visit bookings, and on-site certified
+                  use of our website, product purchases, and on-site certified
                   installation services.
                 </p>
                 <p>
-                  By registering an account, ordering products, or scheduling site visits, you agree to comply
+                  By registering an account or ordering products, you agree to comply
                   with these terms in their entirety.
                 </p>
               </div>
@@ -224,28 +223,10 @@ const TermsPage = () => {
               </div>
             </section>
 
-            {/* 5. SITE SURVEYS */}
-            <section id="site-visits" className="space-y-4 border-t border-stone-200 pt-8 scroll-mt-28">
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
-                5. Pre-Purchase Site Surveys & Measurement Visits
-              </h2>
-              <div className="space-y-3 text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
-                <p>
-                  Customers may schedule an on-site visit for precision laser measurements and architectural
-                  consultation before finalizing their order:
-                </p>
-                <ul className="list-disc pl-5 space-y-1.5 text-stone-600">
-                  <li>An authorized representative must be present at the site during the scheduled appointment window.</li>
-                  <li>Our specialists assess structural wall soundness, electrical access points, and elevator/stairway clearances.</li>
-                  <li>Site survey measurements remain the basis for custom fabrication tolerances.</li>
-                </ul>
-              </div>
-            </section>
-
-            {/* 6. CERTIFIED INSTALLATION */}
+            {/* 5. CERTIFIED INSTALLATION */}
             <section id="installation" className="space-y-4 border-t border-stone-200 pt-8 scroll-mt-28">
               <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
-                6. Certified On-Site Installation Services
+                5. Certified On-Site Installation Services
               </h2>
               <div className="space-y-3 text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
                 <p>

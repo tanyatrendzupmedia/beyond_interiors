@@ -7,7 +7,7 @@ import {
   AlertTriangle,
   Users,
   Wrench,
-  CalendarCheck,
+  CreditCard,
   TrendingUp,
   ArrowRight,
   ArrowUpRight,
@@ -78,10 +78,10 @@ const RevenueGraph = ({ monthlyData = [], totalRevenue = 0 }) => {
     monthlyData && monthlyData.length > 0
       ? monthlyData
       : defaultMonths.map((m, idx) => ({
-          month: m,
-          revenue: idx === defaultMonths.length - 1 ? totalRevenue : 0,
-          orders: 0,
-        }));
+        month: m,
+        revenue: idx === defaultMonths.length - 1 ? totalRevenue : 0,
+        orders: 0,
+      }));
 
   const maxVal = Math.max(...displayMonths.map((m) => m.revenue || 0), totalRevenue || 1, 1000);
 
@@ -157,9 +157,8 @@ const RevenueGraph = ({ monthlyData = [], totalRevenue = 0 }) => {
                           ? "var(--color-primary)"
                           : "#1c1917",
                     }}
-                    className={`w-full rounded-t-lg transition-all duration-300 group-hover:scale-y-105 group-hover:opacity-95 ${
-                      isLatest ? "shadow-sm" : ""
-                    }`}
+                    className={`w-full rounded-t-lg transition-all duration-300 group-hover:scale-y-105 group-hover:opacity-95 ${isLatest ? "shadow-sm" : ""
+                      }`}
                   />
                 </div>
               </div>
@@ -175,9 +174,8 @@ const RevenueGraph = ({ monthlyData = [], totalRevenue = 0 }) => {
             return (
               <div
                 key={idx}
-                className={`flex-1 text-center transition-colors ${
-                  isHovered || isLatest ? "font-bold text-stone-900" : "text-stone-400"
-                }`}
+                className={`flex-1 text-center transition-colors ${isHovered || isLatest ? "font-bold text-stone-900" : "text-stone-400"
+                  }`}
               >
                 {item.month}
               </div>
@@ -199,7 +197,6 @@ const Dashboard = () => {
       lowStockCount: 0,
       totalCustomers: 0,
       pendingInstallations: 0,
-      pendingSiteVisits: 0,
     },
     recentOrders: [],
     lowStockItems: [],
@@ -420,27 +417,27 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {/* Site Visit Tab */}
+          {/* Offline Payment Queue Tab */}
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <CalendarCheck
+              <CreditCard
                 className="w-4 h-4"
                 style={{ color: "var(--color-accent)" }}
               />
               <span className="text-base sm:text-lg font-bold font-serif text-stone-900">
-                Site Visit Requests ({stats.pendingSiteVisits || 0} Pending)
+                Offline Payments ({stats.pendingOrders || 0} Pending Verification)
               </span>
             </div>
             <p className="text-xs text-stone-500 leading-relaxed">
-              Customers waiting for interior measurement, room planning, and design consultation.
+              Customer orders awaiting offline payment collection, verification, and dispatch clearance.
             </p>
             <div>
               <Link
-                to="/admin/site-visits"
+                to="/admin/payments"
                 className="inline-flex items-center gap-1.5 text-xs font-bold transition-colors underline underline-offset-4"
                 style={{ color: "var(--color-primary)" }}
               >
-                <span>Schedule Visits</span>
+                <span>Verify Payments</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

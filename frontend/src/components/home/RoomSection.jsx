@@ -144,7 +144,7 @@ const RoomSection = () => {
               individual pieces — we curate complete, architecturally unified
               room concepts. Select any space to explore coordinated furniture,
               ambient lighting, designer wall coverings, and luxury flooring
-              with professional on-site measurement, site visits, and end-to-end
+              with professional precision measurement and certified turnkey
               installation.
             </p>
           </div>

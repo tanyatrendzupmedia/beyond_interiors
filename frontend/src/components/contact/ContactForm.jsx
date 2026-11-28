@@ -15,7 +15,7 @@ const INTEREST_OPTIONS = [
     "Wallpapers & Wall Panels",
     "Modular Kitchen",
     "Flooring & Rugs",
-    "Professional Installation / Site Visit",
+    "Professional Turnkey Installation",
 ];
 
 export default function ContactForm() {

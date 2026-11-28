@@ -2,13 +2,14 @@ import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router";
 import {
   Bell,
-  CheckCircle,
   Truck,
   Wrench,
   Info,
   Sparkles,
   X,
   ExternalLink,
+  CheckCheck,
+  ChevronRight,
 } from "lucide-react";
 import { useNotifications } from "../../context/NotificationContext.jsx";
 
@@ -18,7 +19,7 @@ const NotificationBell = () => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  // Close when clicked outside
+  // Close when clicked outside on desktop
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -29,16 +30,28 @@ const NotificationBell = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Lock body scroll on mobile screens when notification overlay is full-page
+  useEffect(() => {
+    if (isOpen && window.innerWidth < 640) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
   const getIcon = (type) => {
     switch (type) {
       case "installation":
-        return <Wrench className="w-3.5 h-3.5 text-amber-700" />;
+        return <Wrench className="w-4 h-4 text-amber-700" />;
       case "order":
-        return <Truck className="w-3.5 h-3.5 text-[#A73D4D]" />;
+        return <Truck className="w-4 h-4 text-[#A73D4D]" />;
       case "promo":
-        return <Sparkles className="w-3.5 h-3.5 text-emerald-600" />;
+        return <Sparkles className="w-4 h-4 text-emerald-600" />;
       default:
-        return <Info className="w-3.5 h-3.5 text-stone-500" />;
+        return <Info className="w-4 h-4 text-stone-500" />;
     }
   };
 
@@ -59,97 +72,139 @@ const NotificationBell = () => {
         )}
       </button>
 
-      {/* Flyout Dropdown */}
+      {/* Flyout Dropdown (Full page on mobile screens, floating card on desktop) */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-stone-200 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2">
-          {/* Header */}
-          <div className="p-3.5 sm:p-4 bg-stone-50/80 border-b border-stone-200 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h3 className="font-serif font-bold text-sm text-stone-900">Notifications</h3>
-              {unreadCount > 0 && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#A73D4D]/10 text-[#A73D4D] font-bold">
-                  {unreadCount} NEW
-                </span>
-              )}
-            </div>
+        <>
+          {/* Mobile Backdrop Overlay */}
+          <div
+            className="fixed inset-0 z-40 bg-stone-900/40 backdrop-blur-2xs sm:hidden"
+            onClick={() => setIsOpen(false)}
+            aria-hidden="true"
+          />
 
-            <div className="flex items-center gap-2">
-              {unreadCount > 0 && (
-                <button
-                  onClick={markAllAsRead}
-                  className="text-[11px] text-stone-500 hover:text-stone-900 font-medium"
-                >
-                  Mark all read
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-stone-100">
-            {notifications.length === 0 ? (
-              <div className="p-8 text-center text-xs text-stone-500">
-                <Bell className="w-6 h-6 mx-auto mb-2 text-stone-300" />
-                <p>No new notifications at this time.</p>
-              </div>
-            ) : (
-              notifications.map((item) => (
-                <div
-                  key={item.id}
-                  onClick={() => markAsRead(item.id)}
-                  className={`p-3.5 sm:p-4 transition-colors flex gap-3 text-xs cursor-pointer ${
-                    item.read ? "bg-white hover:bg-stone-50" : "bg-amber-50/40 hover:bg-amber-50/70"
-                  }`}
-                >
-                  <div className="w-7 h-7 rounded-lg bg-white border border-stone-200 shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
-                    {getIcon(item.type)}
-                  </div>
-
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-start justify-between gap-1">
-                      <h4 className="font-semibold text-stone-900 line-clamp-1">{item.title}</h4>
-                      <span className="text-[10px] font-mono text-stone-400 shrink-0">
-                        {item.timestamp}
+          <div
+            className="fixed inset-0 z-50 bg-white flex flex-col sm:absolute sm:inset-auto sm:right-0 sm:mt-2 sm:w-96 sm:rounded-2xl sm:shadow-xl sm:border sm:border-stone-200 sm:max-h-[520px] overflow-hidden animate-in fade-in slide-in-from-bottom-2 sm:slide-in-from-top-2 duration-200"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Notifications"
+          >
+            {/* Header */}
+            <div className="p-4 bg-[#FAF8F5] border-b border-stone-200 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-[#A73D4D]/10 text-[#A73D4D] flex items-center justify-center shrink-0">
+                  <Bell className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-serif font-bold text-base sm:text-sm text-stone-900">
+                      Notifications
+                    </h3>
+                    {unreadCount > 0 && (
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#A73D4D] text-white font-bold">
+                        {unreadCount} NEW
                       </span>
-                    </div>
-
-                    <p className="text-stone-600 line-clamp-2 leading-relaxed text-[11px]">
-                      {item.message}
-                    </p>
-
-                    {item.link && (
-                      <Link
-                        to={item.link}
-                        onClick={() => setIsOpen(false)}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#A73D4D] hover:underline pt-0.5"
-                      >
-                        <span>View Details</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </Link>
                     )}
                   </div>
+                  <p className="text-[11px] text-stone-500 font-sans hidden sm:block">
+                    {unreadCount > 0 ? "You have unread updates" : "All caught up"}
+                  </p>
                 </div>
-              ))
-            )}
-          </div>
+              </div>
 
-          {/* Footer */}
-          <div className="p-2.5 bg-stone-50 border-t border-stone-200 flex items-center justify-between text-[11px]">
-            <Link
-              to="/account?tab=notifications"
-              onClick={() => setIsOpen(false)}
-              className="text-stone-600 hover:text-stone-900 font-semibold"
-            >
-              View All Notifications &rarr;
-            </Link>
-            <button
-              onClick={clearNotifications}
-              className="text-stone-400 hover:text-rose-600"
-            >
-              Clear
-            </button>
+              <div className="flex items-center gap-2 sm:gap-3">
+                {unreadCount > 0 && (
+                  <button
+                    onClick={markAllAsRead}
+                    className="inline-flex items-center gap-1 text-xs sm:text-[11px] text-[#A73D4D] hover:underline font-semibold cursor-pointer py-1 px-1.5"
+                  >
+                    <CheckCheck className="w-3.5 h-3.5" />
+                    <span>Mark all read</span>
+                  </button>
+                )}
+
+                {/* Close Button - prominent on mobile screens */}
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="p-1.5 rounded-full text-stone-600 hover:text-stone-900 hover:bg-stone-200/60 transition-colors cursor-pointer"
+                  aria-label="Close notifications"
+                >
+                  <X className="w-5 h-5 sm:w-4 sm:h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Notifications Scrollable List */}
+            <div className="flex-1 overflow-y-auto divide-y divide-stone-100 no-scrollbar">
+              {notifications.length === 0 ? (
+                <div className="py-24 sm:py-16 text-center text-xs text-stone-500 px-4 space-y-2">
+                  <div className="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center mx-auto text-stone-300">
+                    <Bell className="w-6 h-6" />
+                  </div>
+                  <p className="font-semibold text-stone-800 text-sm">No Notifications</p>
+                  <p className="text-stone-400 max-w-xs mx-auto">
+                    You're completely up to date with your orders and services.
+                  </p>
+                </div>
+              ) : (
+                notifications.map((item) => (
+                  <div
+                    key={item.id}
+                    onClick={() => {
+                      markAsRead(item.id);
+                      if (item.link) {
+                        setIsOpen(false);
+                      }
+                    }}
+                    className={`p-4 transition-colors flex gap-3 text-xs cursor-pointer ${item.read
+                      ? "bg-white hover:bg-stone-50"
+                      : "bg-amber-50/50 hover:bg-amber-50/80"
+                      }`}
+                  >
+                    <div className="w-8 h-8 rounded-xl bg-white border border-stone-200 shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
+                      {getIcon(item.type)}
+                    </div>
+
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <h4 className="font-semibold text-stone-900 text-sm sm:text-xs">
+                          {item.title}
+                        </h4>
+                        <span className="text-[10px] font-mono text-stone-400 shrink-0">
+                          {item.timestamp}
+                        </span>
+                      </div>
+
+                      <p className="text-stone-600 leading-relaxed text-xs sm:text-[11px]">
+                        {item.message}
+                      </p>
+
+                      {item.link && (
+                        <Link
+                          to={item.link}
+                          onClick={() => setIsOpen(false)}
+                          className="inline-flex items-center gap-1 text-xs sm:text-[11px] font-semibold text-[#A73D4D] hover:underline pt-1"
+                        >
+                          <span>View Details</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="p-3.5 bg-stone-50 border-t border-stone-200 flex items-center justify-between text-xs sm:text-[11px] shrink-0">
+              <button
+                onClick={clearNotifications}
+                className="text-stone-400 hover:text-rose-600 font-medium cursor-pointer"
+              >
+                Clear All
+              </button>
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

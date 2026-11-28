@@ -20,9 +20,9 @@ import OrderList from "./pages/admin/OrderList.jsx";
 import OrderDetail from "./pages/admin/OrderDetail.jsx";
 import InstallationList from "./pages/admin/InstallationList.jsx";
 import ProfessionalList from "./pages/admin/ProfessionalList.jsx";
-import SiteVisitList from "./pages/admin/SiteVisitList.jsx";
 import BannerList from "./pages/admin/BannerList.jsx";
 import FeaturedProducts from "./pages/admin/FeaturedProducts.jsx";
+import NotificationsPage from "./pages/customer/NotificationsPage.jsx";
 import ShippingPolicy from "./pages/customer/ShippingPolicy.jsx";
 import ReturnPolicy from "./pages/customer/ReturnPolicy.jsx";
 import PrivacyPolicy from "./pages/customer/PrivacyPolicy.jsx";
@@ -88,6 +88,9 @@ function App() {
                 <Route path="/terms" element={<TermsPage />} />
                 <Route path="/terms-and-conditions" element={<Navigate to="/terms" replace />} />
 
+                {/* Notifications Center (Responsive Full-Page on Mobile) */}
+                <Route path="/notifications" element={<NotificationsPage />} />
+
                 {/* Customer Protected Routes (Allowed role: 'customer' only) */}
                 <Route element={<ProtectedRoute allowedRoles={["customer"]} />}>
                   <Route path="/account" element={<CustomerAccount />} />
@@ -111,7 +114,7 @@ function App() {
                   <Route path="/admin/payments" element={<OrderList />} />
                   <Route path="/admin/installations" element={<InstallationList />} />
                   <Route path="/admin/professionals" element={<ProfessionalList />} />
-                  <Route path="/admin/site-visits" element={<SiteVisitList />} />
+                  <Route path="/admin/site-visits" element={<Navigate to="/admin/dashboard" replace />} />
                   <Route path="/admin/banners" element={<BannerList />} />
                   <Route path="/admin/featured" element={<FeaturedProducts />} />
                 </Route>

@@ -28,7 +28,7 @@ export default function SupportPage() {
           </h1>
 
           <p className="font-sans text-xs sm:text-sm md:text-base text-stone-600 mt-3 leading-relaxed font-normal">
-            Whether you need guidance on architectural finishes, custom dimensions, order delivery timelines, or booking a personalized site visit—our studio concierge is at your service.
+            Whether you need guidance on architectural finishes, custom dimensions, order delivery timelines, or technical installation—our studio concierge is at your service.
           </p>
         </header>
 

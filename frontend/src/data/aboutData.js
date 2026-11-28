@@ -4,7 +4,7 @@ export const timelineMilestones = [
         year: "2024",
         title: "From Inspiration to White-Glove Installation",
         description:
-            "Launched our integrated end-to-end installation network, pairing curated luxury furniture, lighting, and wall finishes with in-house site visits and real-time progress tracking.",
+            "Launched our integrated end-to-end installation network, pairing curated luxury furniture, lighting, and wall finishes with certified turnkey installation and real-time progress tracking.",
         image:
             "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=80",
         imageAlt: "Contemporary luxury living room with curved sofa and natural stone",
@@ -98,11 +98,11 @@ export const oversightSlides = [
         id: 1,
         title: "Installation & Site Oversight",
         description:
-            "Every Beyond Interiors order is backed by our dedicated installation specialists. From pre-installation site visits and precision measurements to final placement, our team manages every milestone so your space comes together effortlessly.",
+            "Every Beyond Interiors order is backed by our dedicated installation specialists. From certified technical preparation and precision measurements to final placement, our team manages every milestone so your space comes together effortlessly.",
         image:
             "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80",
         imageAlt: "Luxury interior installation oversight in a modern living room",
-        primaryLink: { label: "Book a Site Visit", to: "/installation" },
+        primaryLink: { label: "Installation Services", to: "/services" },
         secondaryLink: { label: "Explore Collection", to: "/products" },
     },
     {

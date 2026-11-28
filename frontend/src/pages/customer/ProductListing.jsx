@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 import { getPublicProducts } from "../../api/productApi.js";
-import { useWishlist } from "../../context/CartWishlistContext.jsx";
+import { useWishlist, useCart } from "../../context/CartWishlistContext.jsx";
 
 import {
   CURATED_CATALOG_PRODUCTS,
@@ -68,6 +68,7 @@ const getColorValue = (color = "") => {
 
 const ProductCard = ({ product, isInWishlist, toggleWishlist }) => {
   const navigate = useNavigate();
+  const { addToCart } = useCart();
 
   // Default to lowest-priced in-stock variant (or first variant)
   const defaultVariant = useMemo(() => {
@@ -147,6 +148,14 @@ const ProductCard = ({ product, isInWishlist, toggleWishlist }) => {
     });
   };
 
+  const handleBuyNow = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isAvailable) return;
+    addToCart(product, activeVariant || {}, 1, false);
+    navigate("/cart");
+  };
+
   return (
     <article className="group flex flex-col min-w-0 bg-[#FAF8F5] transition-all duration-300">
       {/* ================= PRODUCT IMAGE ================= */}
@@ -192,6 +201,18 @@ const ProductCard = ({ product, isInWishlist, toggleWishlist }) => {
             className={inWishlist ? "fill-[#A73D4D] text-[#A73D4D]" : ""}
           />
         </button>
+
+        {/* BUY NOW BUTTON (ABSOLUTE OVER IMAGE ON CARD HOVER) */}
+        <div className="absolute inset-x-3 bottom-3 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-300 z-10">
+          <button
+            type="button"
+            onClick={handleBuyNow}
+            disabled={!isAvailable}
+            className="w-full py-2.5 px-4 rounded-full bg-stone-900/95 hover:bg-[#A73D4D] text-white text-xs font-semibold tracking-wider uppercase shadow-md flex items-center justify-center gap-2 backdrop-blur-xs transition-colors cursor-pointer disabled:bg-stone-600 disabled:cursor-not-allowed"
+          >
+            <span>{isAvailable ? "Buy Now" : "Out of Stock"}</span>
+          </button>
+        </div>
       </div>
 
       {/* ================= PRODUCT DETAILS ================= */}

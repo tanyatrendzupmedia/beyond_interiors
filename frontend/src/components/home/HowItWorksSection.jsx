@@ -10,15 +10,15 @@ import { ArrowRight, Ruler, Palette, Wrench } from "lucide-react";
 export const HOW_IT_WORKS_STEPS = [
   {
     step: "01",
-    title: "Explore & Book Site Visit",
-    subtitle: "DISCOVERY & MEASUREMENT",
+    title: "Explore Architectural Collections",
+    subtitle: "DISCOVERY & SELECTION",
     description:
-      "Browse our curated catalog of furniture, lighting, wallpapers, and finishes. Request a professional on-site visit where our specialists take laser measurements and understand your lifestyle needs.",
+      "Browse our curated catalog of luxury furniture, designer lighting, wallpapers, and finishes. Discover 10 signature collections crafted for modern sanctuaries.",
     imageUrl:
       "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=80",
     altText: "Architect and designer reviewing floor plans and material swatches",
     icon: Ruler,
-    highlight: "Free Site Measurement",
+    highlight: "Curated Design Catalog",
   },
   {
     step: "02",

@@ -17,7 +17,6 @@ export const getDashboardStats = async (req, res, next) => {
     const OrderModel = mongoose.models.Order;
     const ProductModel = mongoose.models.Product;
     const InstallationModel = mongoose.models.InstallationBooking;
-    const SiteVisitModel = mongoose.models.SiteVisit;
 
     let totalOrders = 0;
     let totalRevenue = 0;
@@ -128,13 +127,6 @@ export const getDashboardStats = async (req, res, next) => {
       });
     }
 
-    let pendingSiteVisits = 0;
-    if (SiteVisitModel) {
-      pendingSiteVisits = await SiteVisitModel.countDocuments({
-        status: { $in: ["pending", "scheduled"] },
-      });
-    }
-
     return sendSuccess(res, 200, "Dashboard statistics retrieved successfully", {
       stats: {
         totalRevenue,
@@ -145,7 +137,6 @@ export const getDashboardStats = async (req, res, next) => {
         totalCustomers,
         totalAdmins,
         pendingInstallations,
-        pendingSiteVisits,
       },
       recentOrders,
       lowStockItems,

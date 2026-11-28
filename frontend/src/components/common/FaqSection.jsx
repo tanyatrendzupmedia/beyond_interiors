@@ -21,9 +21,9 @@ export const FAQ_ITEMS = [
   },
   {
     id: 3,
-    question: "How do I book a site visit and professional installation?",
+    question: "How do I book certified turnkey installation?",
     answer:
-      "You can request an on-site consultation directly through our Services portal or during checkout. Our certified interior specialist coordinates with precision laser measurement tools and physical material swatches to assess wall structures and ensure flawless architectural fitment before dispatch.",
+      "You can select certified turnkey installation directly during product purchase and cart checkout, or browse our dedicated Installation Services page. Our specialized technical crew handles precision assembly, pattern alignment, and structural anchoring upon material delivery.",
   },
   {
     id: 4,

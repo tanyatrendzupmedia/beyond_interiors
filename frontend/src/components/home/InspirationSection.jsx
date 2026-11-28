@@ -501,7 +501,7 @@ const InspirationSection = () => {
                   to="/services"
                   className="w-full py-3 rounded-full bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs tracking-wider uppercase text-center flex items-center justify-center gap-2 shadow-md transition-all"
                 >
-                  <span>Book Site Visit & Installation</span>
+                  <span>Explore Turnkey Installation</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </Link>
               </div>

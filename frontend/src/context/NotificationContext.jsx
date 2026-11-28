@@ -25,9 +25,9 @@ const DEFAULT_NOTIFICATIONS = [
   },
   {
     id: "notif-3",
-    title: "Complimentary Site Survey Available",
-    message: "Unlock precision room measurements before placing your bespoke wallpaper & flooring order.",
-    type: "promo",
+    title: "White-Glove Installation Available",
+    message: "Add certified turnkey installation to your order for flawless assembly and pattern alignment.",
+    type: "installation",
     link: "/services",
     read: true,
     timestamp: "Yesterday",

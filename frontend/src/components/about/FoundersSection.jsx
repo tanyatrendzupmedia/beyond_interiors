@@ -56,7 +56,7 @@ export default function FoundersSection() {
                                 Want to craft timeless spaces with us?
                             </h3>
                             <p className="text-xs sm:text-sm text-white opacity-50 leading-relaxed font-normal">
-                                Explore our 10 curated interior categories or schedule a private site visit with our installation specialists.
+                                Explore our 10 curated interior categories or coordinate turnkey installation with our technical specialists.
                             </p>
                         </div>
                         <Link

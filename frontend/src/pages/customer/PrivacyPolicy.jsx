@@ -150,7 +150,7 @@ const PrivacyPolicy = () => {
                   At <strong>BEYOND INTERIORS</strong>, we consider your home sanctuary and your personal
                   privacy with the highest degree of respect. This Privacy Policy details how we collect,
                   safeguard, utilize, and manage your personal data when you explore our ecommerce
-                  platform, schedule on-site site visits, purchase architectural products, or book
+                  platform, purchase architectural products, or book
                   certified installation services.
                 </p>
                 <p>
@@ -177,8 +177,8 @@ const PrivacyPolicy = () => {
                       we collect your full name, email address, password, and 10-digit mobile phone number.
                     </li>
                     <li>
-                      <strong>Delivery & Site Visit Addresses:</strong> House/flat numbers, street, landmark,
-                      city, state, and PIN code required for laser site measurements, freight delivery, and installation.
+                      <strong>Delivery & Installation Addresses:</strong> House/flat numbers, street, landmark,
+                      city, state, and PIN code required for freight delivery and certified turnkey installation.
                     </li>
                     <li>
                       <strong>Custom Architectural Preferences:</strong> Room dimensions, fabric finishes,

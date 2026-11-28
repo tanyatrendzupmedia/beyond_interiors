@@ -37,7 +37,8 @@ const ProductDetail = () => {
       try {
         setLoading(true);
         const res = await getPublicProduct(id);
-        const fetchedProduct = res?.data?.product || res?.product || res?.data?.data?.product;
+        const fetchedProduct =
+          res?.data?.product || res?.product || res?.data?.data?.product;
         if (fetchedProduct) {
           setProduct(fetchedProduct);
           return;
@@ -80,7 +81,8 @@ const ProductDetail = () => {
   const totalImages = images.length;
   const currentImage = images[selectedImageIndex] || images[0];
 
-  const variants = product.variants && product.variants.length > 0 ? product.variants : [];
+  const variants =
+    product.variants && product.variants.length > 0 ? product.variants : [];
   const activeVariant = variants[selectedVariantIndex] || variants[0] || {};
   const activePrice = activeVariant.price || product.basePrice || 44000;
   const isWishlisted = isInWishlist(product._id);
@@ -100,13 +102,11 @@ const ProductDetail = () => {
 
   return (
     <div className="bg-white font-sans text-stone-900 flex flex-col flex-1">
-      {/* ================= MAIN SPLIT CONTAINER (Exact Match to Image 2) ================= */}
+      {/* ================= MAIN SPLIT CONTAINER ================= */}
       <main className="max-w-[1520px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex-1">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch min-h-[640px] lg:min-h-[750px]">
-
-          {/* LEFT COLUMN: FULL-BLEED PRODUCT IMAGE SHOWCASE */}
-          <div className="lg:col-span-7 relative rounded-3xl sm:rounded-[36px] overflow-hidden border border-stone-300/40 shadow-xs min-h-[460px] sm:min-h-[560px] lg:min-h-full bg-[#DDE5EB]">
-
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* LEFT COLUMN: STICKY 70VH PRODUCT IMAGE SHOWCASE */}
+          <div className="lg:col-span-7 lg:sticky lg:top-24 relative rounded-3xl sm:rounded-[36px] overflow-hidden border border-stone-300/40 shadow-xs h-[70vh] bg-[#DDE5EB]">
             {/* Full Background Product Image */}
             <img
               src={currentImage}
@@ -117,9 +117,8 @@ const ProductDetail = () => {
             {/* Optional subtle overlay for text visibility */}
             <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/30 pointer-events-none" />
 
-            {/* TOP OVERLAY: Category, SKU & Wishlist */}
+            {/* TOP OVERLAY: Wishlist */}
             <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between p-6 sm:p-10">
-
               <button
                 onClick={() => toggleWishlist(product)}
                 className="w-10 h-10 rounded-full bg-white/85 hover:bg-white text-stone-800 flex items-center justify-center shadow-md transition-all duration-200 hover:scale-110 cursor-pointer"
@@ -142,8 +141,8 @@ const ProductDetail = () => {
                       onClick={() => setSelectedImageIndex(idx)}
                       aria-label={`View product image ${idx + 1}`}
                       className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-white border-2 transition-all duration-300 ${idx === selectedImageIndex
-                        ? "border-white shadow-lg scale-105"
-                        : "border-white/40 opacity-70 hover:opacity-100"
+                          ? "border-white shadow-lg scale-105"
+                          : "border-white/40 opacity-70 hover:opacity-100"
                         }`}
                     >
                       <img
@@ -156,14 +155,12 @@ const ProductDetail = () => {
                 </div>
               </div>
             )}
-
           </div>
 
-          {/* ================= RIGHT COLUMN: EDITORIAL SPECIFICATIONS (Exact Match to Image 2) ================= */}
-          <div className="lg:col-span-5 flex flex-col justify-between py-2 sm:py-4 space-y-6 sm:space-y-8">
+          {/* ================= RIGHT COLUMN: SCROLLABLE EDITORIAL SPECIFICATIONS ================= */}
+          <div className="lg:col-span-5 flex flex-col py-2 sm:py-4 space-y-6 sm:space-y-8">
             {/* Top Details */}
             <div className="space-y-5">
-
               {/* Product Headline Title */}
               <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-stone-900 leading-tight">
                 {product.name}
@@ -174,7 +171,7 @@ const ProductDetail = () => {
                 {product.description}
               </p>
 
-              {/* Price & BUY NOW CTA Button Row (Exact Match) */}
+              {/* Price & BUY NOW CTA Button Row */}
               <div className="pt-2 flex items-center justify-between gap-4 border-b border-stone-200 pb-6">
                 <div>
                   <span className="block text-2xl sm:text-3xl font-serif font-bold text-stone-900">
@@ -195,7 +192,7 @@ const ProductDetail = () => {
                 </button>
               </div>
 
-              {/* COLOURS / VARIANTS ROW (Exact Match from Schema: Circular chips with checkmark) */}
+              {/* COLOURS / VARIANTS ROW */}
               {variants.length > 0 && (
                 <div className="space-y-2.5 pt-1">
                   <div className="flex items-center justify-between">
@@ -214,15 +211,31 @@ const ProductDetail = () => {
                       // Color swatch styling mapping
                       let bgClass = "bg-[#D8C7B5]";
                       const colLower = (variant.color || "").toLowerCase();
-                      if (colLower.includes("black") || colLower.includes("noir") || colLower.includes("charcoal")) {
+                      if (
+                        colLower.includes("black") ||
+                        colLower.includes("noir") ||
+                        colLower.includes("charcoal")
+                      ) {
                         bgClass = "bg-[#282828]";
-                      } else if (colLower.includes("slate") || colLower.includes("grey")) {
+                      } else if (
+                        colLower.includes("slate") ||
+                        colLower.includes("grey")
+                      ) {
                         bgClass = "bg-[#5A6872]";
-                      } else if (colLower.includes("olive") || colLower.includes("sage")) {
+                      } else if (
+                        colLower.includes("olive") ||
+                        colLower.includes("sage")
+                      ) {
                         bgClass = "bg-[#6A7862]";
-                      } else if (colLower.includes("terra") || colLower.includes("rust")) {
+                      } else if (
+                        colLower.includes("terra") ||
+                        colLower.includes("rust")
+                      ) {
                         bgClass = "bg-[#A74E2E]";
-                      } else if (colLower.includes("ivory") || colLower.includes("linen")) {
+                      } else if (
+                        colLower.includes("ivory") ||
+                        colLower.includes("linen")
+                      ) {
                         bgClass = "bg-[#F3EFEA] border border-stone-300";
                       }
 
@@ -230,12 +243,20 @@ const ProductDetail = () => {
                         <button
                           key={variant.sku || idx}
                           onClick={() => setSelectedVariantIndex(idx)}
-                          className={`w-8 h-8 rounded-full ${bgClass} flex items-center justify-center transition-all duration-200 relative ${isSelected ? "ring-2 ring-stone-900 ring-offset-2 scale-110" : "hover:scale-105"
+                          className={`w-8 h-8 rounded-full ${bgClass} flex items-center justify-center transition-all duration-200 relative ${isSelected
+                              ? "ring-2 ring-stone-900 ring-offset-2 scale-110"
+                              : "hover:scale-105"
                             }`}
                           title={variant.color}
                         >
                           {isSelected && (
-                            <Check className={`w-3.5 h-3.5 ${colLower.includes("ivory") || colLower.includes("linen") ? "text-stone-900" : "text-white"}`} />
+                            <Check
+                              className={`w-3.5 h-3.5 ${colLower.includes("ivory") ||
+                                  colLower.includes("linen")
+                                  ? "text-stone-900"
+                                  : "text-white"
+                                }`}
+                            />
                           )}
                         </button>
                       );
@@ -244,7 +265,7 @@ const ProductDetail = () => {
                 </div>
               )}
 
-              {/* DIMENSIONS AND WEIGHT SECTION (Exact Match to Image 2) */}
+              {/* DIMENSIONS AND WEIGHT SECTION */}
               <div className="space-y-3 pt-4 border-t border-stone-200">
                 <span className="text-[11px] font-mono font-bold tracking-widest uppercase text-stone-500 block">
                   DIMENSIONS AND SPECIFICATIONS
@@ -253,7 +274,9 @@ const ProductDetail = () => {
                 <div className="space-y-1.5 text-xs text-stone-600 font-light">
                   <div className="flex justify-between py-1 border-b border-stone-100">
                     <span className="text-stone-400">Height:</span>
-                    <span className="font-medium text-stone-800">82 / 40.5 cm</span>
+                    <span className="font-medium text-stone-800">
+                      82 / 40.5 cm
+                    </span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-stone-100">
                     <span className="text-stone-400">Width:</span>
@@ -277,7 +300,9 @@ const ProductDetail = () => {
                   </div>
                   <div className="flex justify-between py-1 border-b border-stone-100">
                     <span className="text-stone-400">Primary Material:</span>
-                    <span className="font-medium text-stone-800">{activeVariant.material || "Solid Wood & Upholstery"}</span>
+                    <span className="font-medium text-stone-800">
+                      {activeVariant.material || "Solid Wood & Upholstery"}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -292,7 +317,8 @@ const ProductDetail = () => {
                     Certified On-Site Installation Available
                   </h4>
                   <p className="text-[11px] text-stone-500 font-light leading-relaxed">
-                    Laser measurement and turnkey wall-anchoring by certified Beyond Interiors technicians.
+                    Laser measurement and turnkey wall-anchoring by certified
+                    Beyond Interiors technicians.
                   </p>
                 </div>
               </div>
@@ -312,7 +338,9 @@ const ProductDetail = () => {
         </div>
 
         {/* ================= VERIFIED CLIENT REVIEWS SECTION ================= */}
-        <ProductReviews productName={product.name} />
+        <div className="mt-16">
+          <ProductReviews productName={product.name} />
+        </div>
       </main>
     </div>
   );

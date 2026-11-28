@@ -26,7 +26,6 @@ const navigationItems = [
   { name: "Orders", to: "/admin/orders", icon: ShoppingBag },
   { name: "Offline Payments", to: "/admin/payments", icon: CreditCard },
   { name: "Installations", to: "/admin/installations", icon: Wrench },
-  { name: "Site Visits", to: "/admin/site-visits", icon: CalendarCheck },
   { name: "Homepage & Banners", to: "/admin/banners", icon: ImageIcon },
 ];
 
