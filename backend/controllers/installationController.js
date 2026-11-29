@@ -384,6 +384,27 @@ export const updateInstallationStatus = async (req, res, next) => {
   }
 };
 
+/**
+ * @desc    Get installations for the logged-in customer
+ * @route   GET /api/installations/my-installations
+ * @access  Private (Customer & Admin)
+ */
+export const getMyInstallations = async (req, res, next) => {
+  try {
+    const installations = await InstallationBooking.find({ customer: req.user._id })
+      .sort({ createdAt: -1 })
+      .populate("assignedProfessional", "name phone specialization experienceYears status")
+      .populate("order", "orderNumber totalAmount orderStatus")
+      .lean();
+
+    return sendSuccess(res, 200, "Customer installations retrieved successfully", {
+      installations,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   getAllProfessionals,
   createProfessional,
@@ -394,4 +415,5 @@ export default {
   createInstallation,
   assignProfessional,
   updateInstallationStatus,
+  getMyInstallations,
 };

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { getPublicProducts } from "../../api/productApi.js";
+import { getPublicCategories, getPublicSubcategories } from "../../api/categoryApi.js";
 import { useWishlist, useCart } from "../../context/CartWishlistContext.jsx";
 
 import {
@@ -269,8 +270,8 @@ const ProductCard = ({ product, isInWishlist, toggleWishlist }) => {
                   onMouseLeave={() => setHoveredVariant(null)}
                   onClick={(e) => handleVariantClick(e, variant)}
                   className={`relative w-5 h-5 rounded-full border transition-transform hover:scale-110 cursor-pointer ${isSelected
-                      ? "border-stone-400 ring-2 ring-[#A73D4D] ring-offset-2 ring-offset-[#FAF8F5]"
-                      : "border-stone-300"
+                    ? "border-stone-400 ring-2 ring-[#A73D4D] ring-offset-2 ring-offset-[#FAF8F5]"
+                    : "border-stone-300"
                     } ${isOutOfStock ? "opacity-45" : ""}`}
                   style={{
                     backgroundColor: getColorValue(variant.color),
@@ -328,6 +329,58 @@ const ProductListing = () => {
   const [sortBy, setSortBy] = useState("featured");
   const [priceFilter, setPriceFilter] = useState("all");
 
+  // Dynamic Categories and Subcategories loaded from MongoDB with offline fallback
+  const [categoriesList, setCategoriesList] = useState(CATEGORIES);
+  const [categorySubMap, setCategorySubMap] = useState(CATEGORY_SUBCATEGORY_MAP);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadDynamicCategoriesData = async () => {
+      try {
+        const [catRes, subRes] = await Promise.all([
+          getPublicCategories({ status: "active" }),
+          getPublicSubcategories({ status: "active" }),
+        ]);
+
+        const remoteCats = catRes?.data?.categories || catRes?.categories || [];
+        const remoteSubs = subRes?.data?.subcategories || subRes?.subcategories || [];
+
+        if (isMounted && remoteCats.length > 0) {
+          const catNames = ["All", ...remoteCats.map((c) => c.name)];
+          setCategoriesList(catNames);
+
+          const subMap = {};
+          remoteCats.forEach((cat) => {
+            const matchingSubs = remoteSubs.filter((sub) => {
+              const pId = typeof sub.category === "object" ? sub.category?._id : sub.category;
+              const pName = typeof sub.category === "object" ? sub.category?.name : null;
+              return (
+                (cat._id && pId && String(pId) === String(cat._id)) ||
+                (pName && pName.toLowerCase() === cat.name.toLowerCase())
+              );
+            });
+
+            if (matchingSubs.length > 0) {
+              subMap[cat.name] = matchingSubs.map((s) => s.name);
+            } else if (CATEGORY_SUBCATEGORY_MAP[cat.name]) {
+              subMap[cat.name] = CATEGORY_SUBCATEGORY_MAP[cat.name];
+            } else {
+              subMap[cat.name] = [];
+            }
+          });
+          setCategorySubMap(subMap);
+        }
+      } catch (err) {
+        console.warn("Dynamic category filter load fallback:", err);
+      }
+    };
+
+    loadDynamicCategoriesData();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   // ================= WISHLIST =================
 
   const { isInWishlist, toggleWishlist } = useWishlist();
@@ -338,7 +391,7 @@ const ProductListing = () => {
 
   useEffect(() => {
     if (urlCategory) {
-      const match = CATEGORIES.find((category) => {
+      const match = categoriesList.find((category) => {
         const slug = category
           .toLowerCase()
           .replace(/&/g, "")
@@ -355,7 +408,7 @@ const ProductListing = () => {
     } else {
       setSelectedCategory("All");
     }
-  }, [urlCategory]);
+  }, [urlCategory, categoriesList]);
 
   // ======================================================
   // SYNC SUBCATEGORY FROM URL
@@ -379,11 +432,11 @@ const ProductListing = () => {
 
   const visibleSubcategories = useMemo(() => {
     if (selectedCategory === "All") {
-      return Object.values(CATEGORY_SUBCATEGORY_MAP).flat();
+      return Object.values(categorySubMap).flat();
     }
 
-    return CATEGORY_SUBCATEGORY_MAP[selectedCategory] || [];
-  }, [selectedCategory]);
+    return categorySubMap[selectedCategory] || [];
+  }, [selectedCategory, categorySubMap]);
 
   // ======================================================
   // SERVER-SIDE PRODUCT FETCHER
@@ -639,31 +692,33 @@ const ProductListing = () => {
             type="button"
             onClick={() => handleCategorySelect("All")}
             className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${selectedCategory === "All"
-                ? "bg-stone-900 text-white"
-                : "bg-stone-200/70 text-stone-700 hover:bg-stone-200"
+              ? "bg-stone-900 text-white"
+              : "bg-stone-200/70 text-stone-700 hover:bg-stone-200"
               }`}
           >
             All Products
           </button>
 
-          {CATEGORIES.map((category) => {
-            const isSelected =
-              selectedCategory.toLowerCase() === category.toLowerCase();
+          {categoriesList
+            .filter((c) => c !== "All")
+            .map((category) => {
+              const isSelected =
+                selectedCategory.toLowerCase() === category.toLowerCase();
 
-            return (
-              <button
-                type="button"
-                key={category}
-                onClick={() => handleCategorySelect(category)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${isSelected
+              return (
+                <button
+                  type="button"
+                  key={category}
+                  onClick={() => handleCategorySelect(category)}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${isSelected
                     ? "bg-stone-900 text-white"
                     : "bg-stone-200/70 text-stone-700 hover:bg-stone-200"
-                  }`}
-              >
-                {category}
-              </button>
-            );
-          })}
+                    }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
         </div>
 
         {/* SUBCATEGORY FILTER */}
@@ -677,8 +732,8 @@ const ProductListing = () => {
             type="button"
             onClick={() => handleSubcategorySelect("All")}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${selectedSubcategory === "All"
-                ? "bg-[#A73D4D] text-[#FAF8F5] font-bold"
-                : "bg-white text-stone-600 hover:bg-stone-100 border border-stone-200"
+              ? "bg-[#A73D4D] text-[#FAF8F5] font-bold"
+              : "bg-white text-stone-600 hover:bg-stone-100 border border-stone-200"
               }`}
           >
             All Subcategories
@@ -694,8 +749,8 @@ const ProductListing = () => {
                 key={subcategory}
                 onClick={() => handleSubcategorySelect(subcategory)}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${isSelected
-                    ? "bg-[#A73D4D] text-[#FAF8F5] font-bold"
-                    : "bg-white text-stone-600 hover:bg-stone-100 border border-stone-200"
+                  ? "bg-[#A73D4D] text-[#FAF8F5] font-bold"
+                  : "bg-white text-stone-600 hover:bg-stone-100 border border-stone-200"
                   }`}
               >
                 {subcategory}

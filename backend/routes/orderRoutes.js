@@ -5,18 +5,22 @@ import {
   updateOrderStatus,
   updatePaymentRecord,
   cancelOrder,
+  createOrder,
+  getMyOrders,
 } from "../controllers/orderController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-// Guard all order management routes for admin role
-router.use(protect, authorize("admin"));
+// Customer-accessible routes (Protected)
+router.post("/", protect, createOrder);
+router.get("/my-orders", protect, getMyOrders);
+router.get("/:id", protect, getOrderById);
+router.post("/:id/cancel", protect, cancelOrder);
 
-router.get("/", getAllOrders);
-router.get("/:id", getOrderById);
-router.patch("/:id/status", updateOrderStatus);
-router.patch("/:id/payment", updatePaymentRecord);
-router.post("/:id/cancel", cancelOrder);
+// Admin-only management routes
+router.get("/", protect, authorize("admin"), getAllOrders);
+router.patch("/:id/status", protect, authorize("admin"), updateOrderStatus);
+router.patch("/:id/payment", protect, authorize("admin"), updatePaymentRecord);
 
 export default router;

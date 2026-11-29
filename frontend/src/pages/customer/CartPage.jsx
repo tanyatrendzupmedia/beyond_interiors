@@ -775,8 +775,8 @@ const CartPage = () => {
                 {pincodeResult && (
                   <div
                     className={`p-4 rounded-2xl border text-xs transition-all ${pincodeResult.available
-                        ? "bg-emerald-50/80 border-emerald-200 text-emerald-900"
-                        : "bg-red-50/80 border-red-200 text-red-900"
+                      ? "bg-emerald-50/80 border-emerald-200 text-emerald-900"
+                      : "bg-red-50/80 border-red-200 text-red-900"
                       }`}
                   >
                     <div className="flex items-start gap-2.5">
@@ -1000,7 +1000,7 @@ const CartPage = () => {
 
       {/* ================= ORDER SUCCESS CONFIRMATION MODAL ================= */}
       {orderModalOpen && placedOrderDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-10000 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-stone-200">
             <div className="text-center space-y-2">
               <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">

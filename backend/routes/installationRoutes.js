@@ -9,12 +9,17 @@ import {
   createInstallation,
   assignProfessional,
   updateInstallationStatus,
+  getMyInstallations,
 } from "../controllers/installationController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-// Guard all installation & professional routes
+// Customer installation routes (Protected)
+router.get("/my-installations", protect, getMyInstallations);
+router.get("/installations/my-installations", protect, getMyInstallations);
+
+// Admin-only installation & professional routes
 router.use(protect, authorize("admin"));
 
 // Professionals Routes

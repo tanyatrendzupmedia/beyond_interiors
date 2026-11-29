@@ -1,5 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
+import installation1 from "../../assets/images/installations/installation1.avif"
+import installation2 from "../../assets/images/installations/installation2.avif"
+import installation3 from "../../assets/images/installations/installation3.avif"
+import installation4 from "../../assets/images/installations/installation4.avif"
+import installation5 from "../../assets/images/installations/installation5.avif"
+import installation6 from "../../assets/images/installations/installation6.avif"
+
 import {
   Wrench,
   Calendar,
@@ -39,8 +46,7 @@ const FALLBACK_SERVICES = [
       "Floor protection pads & hardware check",
       "Complete packaging cleanup & haul away",
     ],
-    image:
-      "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1000&q=80",
+    image: installation1,
     badge: "Most Requested",
   },
   {
@@ -58,8 +64,7 @@ const FALLBACK_SERVICES = [
       "Zero-gap pattern and seam matching",
       "Edge sealing and finish inspection",
     ],
-    image:
-      "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=80",
+    image: installation2,
     badge: "Turnkey Finish",
   },
   {
@@ -77,8 +82,7 @@ const FALLBACK_SERVICES = [
       "Smart switch / dimmer phase calibration",
       "Pre-illumination lumen & temperature test",
     ],
-    image:
-      "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=1000&q=80",
+    image: installation3,
     badge: "Certified Electricians",
   },
   {
@@ -96,8 +100,7 @@ const FALLBACK_SERVICES = [
       "Drapery drop height precision calibration",
       "Fabric steaming & wrinkle removal",
     ],
-    image:
-      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1000&q=80",
+    image: installation4,
     badge: "Smart Automation Ready",
   },
   {
@@ -115,8 +118,7 @@ const FALLBACK_SERVICES = [
       "Tongue-and-groove click installation",
       "Perimeter skirting & transition threshold strips",
     ],
-    image:
-      "https://images.unsplash.com/photo-1581858726788-75bc0f6a952d?auto=format&fit=crop&w=1000&q=80",
+    image: installation5,
     badge: "Heavy Traffic Certified",
   },
   {
@@ -134,8 +136,7 @@ const FALLBACK_SERVICES = [
       "Room-by-room architectural alignment check",
       "Post-work cleanup and handover certificate",
     ],
-    image:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80",
+    image: installation6,
     badge: "White-Glove Concierge",
   },
 ];
@@ -290,25 +291,25 @@ const InstallationServices = () => {
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredServices.map((service) => (
             <div
               key={service.id}
-              className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group"
+              className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
             >
               {/* Image & Badge */}
-              <div className="relative aspect-video sm:aspect-4/3 overflow-hidden bg-stone-100">
+              <div className="relative h-36 overflow-hidden bg-stone-100">
                 <img
                   src={service.image}
                   alt={service.title}
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-106"
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div className="absolute top-4 left-4 flex gap-2">
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider font-bold bg-white/90 text-stone-900 backdrop-blur-md shadow-xs">
+                <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider font-bold bg-white/90 text-stone-900 backdrop-blur-md shadow-xs">
                     {service.category}
                   </span>
                   {service.badge && (
-                    <span className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider font-bold bg-[#A73D4D] text-white shadow-xs">
+                    <span className="px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider font-bold bg-[#A73D4D] text-white shadow-xs">
                       {service.badge}
                     </span>
                   )}
@@ -316,49 +317,49 @@ const InstallationServices = () => {
               </div>
 
               {/* Content */}
-              <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                <div className="space-y-2">
-                  <h3 className="font-serif text-xl font-bold text-stone-900 group-hover:text-[#A73D4D] transition-colors">
+              <div className="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
+                <div className="space-y-1">
+                  <h3 className="font-serif text-base font-bold text-stone-900 group-hover:text-[#A73D4D] transition-colors leading-snug line-clamp-1">
                     {service.title}
                   </h3>
-                  <p className="text-xs text-stone-500 font-light leading-relaxed line-clamp-3">
+                  <p className="text-[11px] text-stone-500 font-light leading-relaxed line-clamp-2">
                     {service.description}
                   </p>
                 </div>
 
-                {/* What's Included */}
-                <div className="space-y-1.5 pt-2 border-t border-stone-100 text-xs">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-stone-400 block mb-1">
-                    What's Included:
+                {/* What's Included (Top 3 only for compact height) */}
+                <div className="space-y-1 pt-2 border-t border-stone-100">
+                  <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-stone-400 block">
+                    Included:
                   </span>
-                  {service.included?.map((inc, i) => (
-                    <div key={i} className="flex items-start gap-2 text-stone-700">
-                      <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                      <span className="text-[11px] leading-tight">{inc}</span>
+                  {service.included?.slice(0, 3).map((inc, i) => (
+                    <div key={i} className="flex items-start gap-1.5 text-stone-700">
+                      <Check className="w-3 h-3 text-emerald-600 shrink-0 mt-0.5" />
+                      <span className="text-[11px] leading-tight line-clamp-1">{inc}</span>
                     </div>
                   ))}
                 </div>
 
                 {/* Price & Booking Button */}
-                <div className="pt-4 border-t border-stone-100 flex items-center justify-between gap-3">
+                <div className="pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2">
                   <div>
-                    <span className="text-[10px] font-mono text-stone-400 block uppercase">
+                    <span className="text-[9px] font-mono text-stone-400 block uppercase leading-none">
                       Starting At
                     </span>
-                    <span className="font-serif text-xl font-bold text-stone-950">
+                    <span className="font-serif text-base font-bold text-stone-950">
                       ₹{service.startingPrice.toLocaleString("en-IN")}
                     </span>
-                    <span className="text-[10px] text-stone-400 font-mono block">
-                      Est. {service.durationHours}
+                    <span className="text-[9px] text-stone-400 font-mono block leading-none">
+                      {service.durationHours}
                     </span>
                   </div>
 
                   <button
                     onClick={() => handleOpenBooking(service)}
-                    className="px-5 py-2.5 rounded-full bg-stone-900 hover:bg-[#A73D4D] text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+                    className="px-3 py-1.5 rounded-full bg-stone-900 hover:bg-[#A73D4D] text-white text-[11px] font-semibold shadow-xs flex items-center gap-1 transition-all duration-200 cursor-pointer shrink-0"
                   >
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>Book Service</span>
+                    <Calendar className="w-3 h-3" />
+                    <span>Book</span>
                   </button>
                 </div>
               </div>
@@ -562,7 +563,15 @@ const InstallationServices = () => {
               </div>
               <div className="flex justify-between">
                 <span className="text-stone-500">Scheduled Date:</span>
-                <span className="text-stone-800">{confirmedBooking.preferredDate}</span>
+                <span className="text-stone-800">
+                  {confirmedBooking.preferredDate
+                    ? new Date(confirmedBooking.preferredDate).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })
+                    : confirmedBooking.scheduledDate || "Scheduled Soon"}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-stone-500">Time Window:</span>
@@ -572,18 +581,25 @@ const InstallationServices = () => {
 
             <div className="pt-2 flex flex-col gap-2">
               <Link
-                to={`/track?type=installation&id=${confirmedBooking.bookingNumber}`}
+                to="/account?tab=installations"
                 onClick={() => setConfirmedBooking(null)}
                 className="w-full py-3 rounded-full bg-stone-900 hover:bg-[#A73D4D] text-white text-xs font-semibold shadow-xs transition-colors flex items-center justify-center gap-1.5"
               >
-                <span>Track Installation Live</span>
+                <span>View in Customer Account</span>
                 <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to={`/track?type=installation&id=${confirmedBooking.bookingNumber}`}
+                onClick={() => setConfirmedBooking(null)}
+                className="w-full py-2.5 rounded-full border border-stone-300 hover:bg-stone-50 text-stone-700 text-xs font-semibold text-center transition-colors"
+              >
+                Track Live by Number
               </Link>
               <button
                 onClick={() => setConfirmedBooking(null)}
-                className="w-full py-2.5 rounded-full text-stone-500 hover:text-stone-800 text-xs font-semibold"
+                className="w-full py-2 rounded-full text-stone-500 hover:text-stone-800 text-xs font-semibold cursor-pointer"
               >
-                Done
+                Close
               </button>
             </div>
           </div>

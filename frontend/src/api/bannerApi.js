@@ -44,6 +44,11 @@ export const toggleFeaturedProduct = async (id, isFeatured) => {
   });
 };
 
+// Public Storefront APIs (no admin auth required)
+export const getPublicBanners = async (params = { isActive: true }) => {
+  return await axiosClient.get("/public/banners", { params });
+};
+
 export default {
   getBanners,
   getBanner,
@@ -54,4 +59,5 @@ export default {
   reorderBanners,
   getFeaturedProducts,
   toggleFeaturedProduct,
+  getPublicBanners,
 };

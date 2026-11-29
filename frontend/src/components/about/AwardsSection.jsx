@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { Award } from "lucide-react";
 import { awardsData } from "../../data/aboutData";
+import award from "../../assets/images/about/award/award.avif"
 
 const awardsContainerVariants = {
     hidden: {},
@@ -65,7 +66,7 @@ export default function AwardsSection() {
                         {/* Architectural Feature Image */}
                         <div className="w-full aspect-[4/3] overflow-hidden bg-stone-200">
                             <img
-                                src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80"
+                                src={award}
                                 alt="Beyond Interiors curated living space"
                                 loading="lazy"
                                 className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"

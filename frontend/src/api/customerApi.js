@@ -1,4 +1,3 @@
-import axios from "axios";
 import axiosClient from "./axiosClient.js";
 
 /**
@@ -19,12 +18,10 @@ export const updateCustomerStatus = async (id, status) => {
 /**
  * Public Customer Storefront APIs (Installations, Tracking, Support)
  */
-const API_BASE = "/api/public";
-
 export const getInstallationServices = async () => {
   try {
-    const res = await axios.get(`${API_BASE}/installations/services`);
-    return res.data?.data?.services || [];
+    const res = await axiosClient.get("/public/installations/services");
+    return res.data?.services || res.services || [];
   } catch (err) {
     console.error("Error fetching services", err);
     return [];
@@ -32,19 +29,19 @@ export const getInstallationServices = async () => {
 };
 
 export const bookInstallationService = async (bookingData) => {
-  return await axios.post(`${API_BASE}/installations/book`, bookingData);
+  return await axiosClient.post("/public/installations/book", bookingData);
 };
 
 export const trackOrder = async (orderNumber) => {
-  return await axios.get(`${API_BASE}/tracking/order/${orderNumber}`);
+  return await axiosClient.get(`/public/tracking/order/${orderNumber}`);
 };
 
 export const trackInstallation = async (bookingNumber) => {
-  return await axios.get(`${API_BASE}/tracking/installation/${bookingNumber}`);
+  return await axiosClient.get(`/public/tracking/installation/${bookingNumber}`);
 };
 
 export const submitSupportTicket = async (ticketData) => {
-  return await axios.post(`${API_BASE}/support/ticket`, ticketData);
+  return await axiosClient.post("/public/support/ticket", ticketData);
 };
 
 export default {

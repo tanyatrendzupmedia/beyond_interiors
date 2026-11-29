@@ -1,8 +1,9 @@
 /**
  * Customer Profile & Address Service
  * Manages customer personal information, delivery addresses, and default address flags.
- * Compatible with backend User model (backend/models/user.js).
+ * Directly synchronized with backend User model (backend/models/user.js) and Auth API.
  */
+import axiosClient from "../api/axiosClient.js";
 
 const STORAGE_KEY = "beyond_interiors_profile_v1";
 
@@ -39,7 +40,7 @@ const DEFAULT_PROFILE = {
   ],
 };
 
-const loadProfile = (currentAuthUser = null) => {
+const loadProfileFromStorage = (currentAuthUser = null) => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
@@ -63,55 +64,88 @@ const loadProfile = (currentAuthUser = null) => {
         name: currentAuthUser.name || parsed.name,
         email: currentAuthUser.email || parsed.email,
         phone: currentAuthUser.phone || parsed.phone,
+        addresses: currentAuthUser.addresses?.length > 0 ? currentAuthUser.addresses : parsed.addresses,
       };
     }
     return parsed;
   } catch (e) {
-    console.error("Failed to load profile", e);
+    console.error("Failed to load profile from storage", e);
     return DEFAULT_PROFILE;
   }
 };
 
-const saveProfile = (profile) => {
+const saveProfileToStorage = (profile) => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
   } catch (e) {
-    console.error("Failed to save profile", e);
+    console.error("Failed to save profile to storage", e);
   }
 };
 
 export const profileService = {
   /**
-   * Get active profile
+   * Get active profile from backend or localStorage cache
    */
   async getProfile(currentAuthUser = null) {
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    return loadProfile(currentAuthUser);
+    try {
+      const res = await axiosClient.get("/auth/me");
+      const user = res?.data?.user || res?.user;
+      if (user) {
+        const profile = {
+          _id: user._id,
+          name: user.name,
+          email: user.email,
+          phone: user.phone || "",
+          role: user.role,
+          createdAt: user.createdAt,
+          addresses: Array.isArray(user.addresses) ? user.addresses : [],
+        };
+        saveProfileToStorage(profile);
+        return profile;
+      }
+    } catch {
+      // Fallback to local storage if offline or unauthenticated
+    }
+    return loadProfileFromStorage(currentAuthUser);
   },
 
   /**
-   * Update personal details (Name, Phone)
+   * Update personal details (Name, Phone) on backend
    */
   async updateDetails(details) {
-    await new Promise((resolve) => setTimeout(resolve, 250));
-    const profile = loadProfile();
+    const local = loadProfileFromStorage();
+    if (details.name) local.name = details.name.trim();
+    if (details.phone) local.phone = details.phone.trim();
+    saveProfileToStorage(local);
 
-    if (details.name) profile.name = details.name.trim();
-    if (details.phone) profile.phone = details.phone.trim();
-
-    saveProfile(profile);
-    return profile;
+    try {
+      const res = await axiosClient.put("/auth/profile", {
+        name: details.name,
+        phone: details.phone,
+      });
+      const updatedUser = res?.data?.user || res?.user;
+      if (updatedUser) {
+        const merged = {
+          ...local,
+          ...updatedUser,
+          addresses: updatedUser.addresses || local.addresses,
+        };
+        saveProfileToStorage(merged);
+        return merged;
+      }
+    } catch (err) {
+      console.warn("Backend profile update fallback to local:", err.message);
+    }
+    return local;
   },
 
   /**
    * Add a new delivery address
    */
   async addAddress(addressData) {
-    await new Promise((resolve) => setTimeout(resolve, 250));
-    const profile = loadProfile();
+    const profile = loadProfileFromStorage();
 
     const newAddress = {
-      _id: `addr-${Date.now()}`,
       fullName: addressData.fullName.trim(),
       phone: addressData.phone.trim(),
       street: addressData.street.trim(),
@@ -119,15 +153,29 @@ export const profileService = {
       city: addressData.city.trim(),
       state: addressData.state.trim(),
       pinCode: addressData.pinCode.trim(),
-      isDefault: addressData.isDefault || profile.addresses.length === 0,
+      isDefault: Boolean(addressData.isDefault || profile.addresses.length === 0),
     };
 
+    let updatedAddresses = [...profile.addresses];
     if (newAddress.isDefault) {
-      profile.addresses = profile.addresses.map((a) => ({ ...a, isDefault: false }));
+      updatedAddresses = updatedAddresses.map((a) => ({ ...a, isDefault: false }));
+    }
+    updatedAddresses.push(newAddress);
+
+    profile.addresses = updatedAddresses;
+    saveProfileToStorage(profile);
+
+    try {
+      const res = await axiosClient.put("/auth/profile", { addresses: updatedAddresses });
+      const updatedUser = res?.data?.user || res?.user;
+      if (updatedUser?.addresses) {
+        profile.addresses = updatedUser.addresses;
+        saveProfileToStorage(profile);
+      }
+    } catch (err) {
+      console.warn("Address sync fallback to local cache:", err.message);
     }
 
-    profile.addresses.push(newAddress);
-    saveProfile(profile);
     return profile;
   },
 
@@ -135,28 +183,40 @@ export const profileService = {
    * Update an existing delivery address
    */
   async updateAddress(addressId, addressData) {
-    await new Promise((resolve) => setTimeout(resolve, 250));
-    const profile = loadProfile();
-
-    const index = profile.addresses.findIndex((a) => a._id === addressId);
+    const profile = loadProfileFromStorage();
+    const index = profile.addresses.findIndex((a) => String(a._id) === String(addressId));
     if (index === -1) throw new Error("Address not found");
 
+    let updatedAddresses = [...profile.addresses];
     if (addressData.isDefault) {
-      profile.addresses = profile.addresses.map((a) => ({ ...a, isDefault: false }));
+      updatedAddresses = updatedAddresses.map((a) => ({ ...a, isDefault: false }));
     }
 
-    profile.addresses[index] = {
-      ...profile.addresses[index],
+    updatedAddresses[index] = {
+      ...updatedAddresses[index],
       ...addressData,
-      fullName: addressData.fullName?.trim() || profile.addresses[index].fullName,
-      phone: addressData.phone?.trim() || profile.addresses[index].phone,
-      street: addressData.street?.trim() || profile.addresses[index].street,
-      city: addressData.city?.trim() || profile.addresses[index].city,
-      state: addressData.state?.trim() || profile.addresses[index].state,
-      pinCode: addressData.pinCode?.trim() || profile.addresses[index].pinCode,
+      fullName: addressData.fullName?.trim() || updatedAddresses[index].fullName,
+      phone: addressData.phone?.trim() || updatedAddresses[index].phone,
+      street: addressData.street?.trim() || updatedAddresses[index].street,
+      city: addressData.city?.trim() || updatedAddresses[index].city,
+      state: addressData.state?.trim() || updatedAddresses[index].state,
+      pinCode: addressData.pinCode?.trim() || updatedAddresses[index].pinCode,
     };
 
-    saveProfile(profile);
+    profile.addresses = updatedAddresses;
+    saveProfileToStorage(profile);
+
+    try {
+      const res = await axiosClient.put("/auth/profile", { addresses: updatedAddresses });
+      const updatedUser = res?.data?.user || res?.user;
+      if (updatedUser?.addresses) {
+        profile.addresses = updatedUser.addresses;
+        saveProfileToStorage(profile);
+      }
+    } catch (err) {
+      console.warn("Address update fallback to local cache:", err.message);
+    }
+
     return profile;
   },
 
@@ -164,16 +224,26 @@ export const profileService = {
    * Delete delivery address
    */
   async deleteAddress(addressId) {
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    const profile = loadProfile();
-
-    profile.addresses = profile.addresses.filter((a) => a._id !== addressId);
-    // If deleted address was default, make the first one default
-    if (profile.addresses.length > 0 && !profile.addresses.some((a) => a.isDefault)) {
-      profile.addresses[0].isDefault = true;
+    const profile = loadProfileFromStorage();
+    let updatedAddresses = profile.addresses.filter((a) => String(a._id) !== String(addressId));
+    if (updatedAddresses.length > 0 && !updatedAddresses.some((a) => a.isDefault)) {
+      updatedAddresses[0].isDefault = true;
     }
 
-    saveProfile(profile);
+    profile.addresses = updatedAddresses;
+    saveProfileToStorage(profile);
+
+    try {
+      const res = await axiosClient.put("/auth/profile", { addresses: updatedAddresses });
+      const updatedUser = res?.data?.user || res?.user;
+      if (updatedUser?.addresses) {
+        profile.addresses = updatedUser.addresses;
+        saveProfileToStorage(profile);
+      }
+    } catch (err) {
+      console.warn("Address delete fallback to local cache:", err.message);
+    }
+
     return profile;
   },
 
@@ -181,15 +251,26 @@ export const profileService = {
    * Set an address as default
    */
   async setDefaultAddress(addressId) {
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    const profile = loadProfile();
-
-    profile.addresses = profile.addresses.map((a) => ({
+    const profile = loadProfileFromStorage();
+    const updatedAddresses = profile.addresses.map((a) => ({
       ...a,
-      isDefault: a._id === addressId,
+      isDefault: String(a._id) === String(addressId),
     }));
 
-    saveProfile(profile);
+    profile.addresses = updatedAddresses;
+    saveProfileToStorage(profile);
+
+    try {
+      const res = await axiosClient.put("/auth/profile", { addresses: updatedAddresses });
+      const updatedUser = res?.data?.user || res?.user;
+      if (updatedUser?.addresses) {
+        profile.addresses = updatedUser.addresses;
+        saveProfileToStorage(profile);
+      }
+    } catch (err) {
+      console.warn("Set default address fallback to local cache:", err.message);
+    }
+
     return profile;
   },
 };

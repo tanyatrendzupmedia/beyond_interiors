@@ -53,6 +53,15 @@ export const deleteSubcategory = async (id) => {
   return await axiosClient.delete(`/admin/subcategories/${id}`);
 };
 
+// Public Storefront APIs (no admin auth required)
+export const getPublicCategories = async (params) => {
+  return await axiosClient.get("/public/categories", { params });
+};
+
+export const getPublicSubcategories = async (params) => {
+  return await axiosClient.get("/public/subcategories", { params });
+};
+
 export default {
   getCategories,
   getCategory,
@@ -64,4 +73,6 @@ export default {
   createSubcategory,
   updateSubcategory,
   deleteSubcategory,
+  getPublicCategories,
+  getPublicSubcategories,
 };

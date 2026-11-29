@@ -1,3 +1,5 @@
+import axiosClient from "../api/axiosClient.js";
+
 /**
  * Installation Tracking & Booking Service
  * Handles standalone installation requests and order-linked product installations.
@@ -137,10 +139,20 @@ const saveToStorage = (installations) => {
 
 export const installationService = {
   /**
-   * Fetch all installations (optionally filtered by customer)
+   * Fetch all installations (with backend synchronization & cached fallback)
    */
   async getInstallations(customerIdentifier = null) {
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    try {
+      const res = await axiosClient.get("/installations/my-installations");
+      const backendInstallations = res?.data?.installations || res?.installations;
+      if (backendInstallations && Array.isArray(backendInstallations) && backendInstallations.length > 0) {
+        saveToStorage(backendInstallations);
+        return backendInstallations;
+      }
+    } catch (err) {
+      console.warn("Backend installations unreachable, reading cache:", err?.message || err);
+    }
+
     const all = loadFromStorage();
     if (!customerIdentifier) return all;
 
@@ -155,12 +167,19 @@ export const installationService = {
    * Fetch installation by ID or bookingNumber
    */
   async getInstallationById(query) {
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    const all = loadFromStorage();
     const cleanQuery = String(query).trim().toUpperCase();
+    try {
+      const res = await axiosClient.get(`/public/tracking/installation/${cleanQuery}`);
+      const backendBooking = res?.data?.booking || res?.booking;
+      if (backendBooking) return backendBooking;
+    } catch (err) {
+      // Fallback to cache
+    }
+
+    const all = loadFromStorage();
     return (
       all.find(
-        (ins) => ins._id === query || ins.bookingNumber.toUpperCase() === cleanQuery || ins.order === query
+        (ins) => ins._id === query || ins.bookingNumber?.toUpperCase() === cleanQuery || ins.order === query
       ) || null
     );
   },
@@ -169,7 +188,45 @@ export const installationService = {
    * Create an installation booking (standalone or linked to order)
    */
   async createInstallation(payload) {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    try {
+      const res = await axiosClient.post("/public/installations/book", {
+        serviceType: payload.serviceType,
+        customerName: payload.customer?.name,
+        customerPhone: payload.customer?.phone,
+        customerEmail: payload.customer?.email,
+        preferredDate: payload.preferredDate || payload.scheduledDate || new Date(Date.now() + 5 * 86400000),
+        timeSlot: payload.timeSlot || "10:00 AM - 02:00 PM",
+        address: payload.address,
+        notes: payload.notes,
+        order: payload.order,
+      });
+
+      const booked = res?.data?.booking || res?.booking;
+      if (booked) {
+        const normalized = {
+          ...booked,
+          product: booked.product || payload.product || {
+            name: booked.serviceType,
+            image: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80",
+          },
+          scheduledDate:
+            booked.scheduledDate ||
+            (booked.preferredDate
+              ? new Date(booked.preferredDate).toLocaleDateString("en-IN", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "Scheduled Soon"),
+        };
+        const all = loadFromStorage();
+        saveToStorage([normalized, ...all]);
+        return normalized;
+      }
+    } catch (err) {
+      console.warn("Backend installation booking failed, saving locally:", err?.message || err);
+    }
+
     const all = loadFromStorage();
 
     // Check duplicate prevention: If an installation for this order & product already exists, return existing

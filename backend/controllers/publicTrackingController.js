@@ -1,3 +1,5 @@
+import jwt from "jsonwebtoken";
+import User from "../models/user.js";
 import Order from "../models/order.js";
 import InstallationBooking from "../models/installationBooking.js";
 import Professional from "../models/professional.js";
@@ -277,6 +279,7 @@ export const bookPublicInstallation = async (req, res, next) => {
       timeSlot,
       address,
       notes,
+      order,
     } = req.body;
 
     if (!serviceType || !serviceType.trim()) {
@@ -289,25 +292,96 @@ export const bookPublicInstallation = async (req, res, next) => {
       return sendError(res, 400, "Preferred date is required.");
     }
 
+    // 1. Resolve Customer ID (from JWT cookie or auth header)
+    let customerId = null;
+
+    let token = req.cookies?.token;
+    if (!token && req.headers?.authorization && req.headers.authorization.startsWith("Bearer ")) {
+      token = req.headers.authorization.split(" ")[1];
+    }
+
+    if (token) {
+      try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        if (decoded && decoded.id) {
+          const authUser = await User.findById(decoded.id);
+          if (authUser) {
+            customerId = authUser._id;
+          }
+        }
+      } catch (err) {
+        // Token invalid or expired, continue to fallback
+      }
+    }
+
+    // 2. Fallback: Search user by email or phone
+    if (!customerId) {
+      const orConditions = [];
+      if (customerEmail && customerEmail.trim()) {
+        orConditions.push({ email: customerEmail.trim().toLowerCase() });
+      }
+      if (customerPhone && customerPhone.trim()) {
+        orConditions.push({ phone: customerPhone.trim() });
+      }
+
+      if (orConditions.length > 0) {
+        const existingUser = await User.findOne({ $or: orConditions });
+        if (existingUser) {
+          customerId = existingUser._id;
+        }
+      }
+    }
+
+    // 3. Fallback: If still no customer, assign to first active customer or create guest customer
+    if (!customerId) {
+      const firstCustomer = await User.findOne({ role: "customer" });
+      if (firstCustomer) {
+        customerId = firstCustomer._id;
+      } else {
+        const newCustomer = await User.create({
+          name: customerName?.trim() || "Valued Customer",
+          email: customerEmail?.trim().toLowerCase() || `guest_${Date.now()}@beyondinteriors.com`,
+          phone: customerPhone.trim(),
+          password: `guest_${Date.now()}`,
+          role: "customer",
+          status: "active",
+          isActive: true,
+        });
+        customerId = newCustomer._id;
+      }
+    }
+
+    // 4. Generate unique booking number
     const timestamp = Date.now().toString().slice(-6);
     const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
     const bookingNumber = `BI-INS-${timestamp}-${randomSuffix}`;
 
-    // Return instant confirmation response
-    return sendSuccess(res, 201, "Installation service booked successfully!", {
-      booking: {
-        bookingNumber,
-        serviceType,
-        customerName: customerName || "Customer",
-        customerPhone,
-        customerEmail: customerEmail || "",
-        preferredDate,
-        timeSlot: timeSlot || "10:00 AM - 02:00 PM",
-        address: address || {},
-        notes: notes || "",
-        status: "requested",
-        createdAt: new Date(),
+    // 5. Create real InstallationBooking record in MongoDB
+    const newBooking = await InstallationBooking.create({
+      bookingNumber,
+      customer: customerId,
+      order: order || null,
+      serviceType: serviceType.trim(),
+      preferredDate: new Date(preferredDate),
+      timeSlot: timeSlot || "10:00 AM - 02:00 PM",
+      address: {
+        street: address?.street || "",
+        city: address?.city || "",
+        state: address?.state || "",
+        pinCode: address?.pinCode || "",
       },
+      notes: notes?.trim() || "",
+      status: "requested",
+    });
+
+    const populatedBooking = await InstallationBooking.findById(newBooking._id)
+      .populate("assignedProfessional", "name phone specialization experienceYears status")
+      .populate("customer", "name phone email")
+      .populate("order", "orderNumber totalAmount orderStatus")
+      .lean();
+
+    return sendSuccess(res, 201, "Installation service booked successfully!", {
+      booking: populatedBooking,
     });
   } catch (error) {
     next(error);

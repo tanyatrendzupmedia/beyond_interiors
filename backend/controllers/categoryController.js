@@ -76,7 +76,7 @@ export const getAllCategories = async (req, res, next) => {
       filter.isActive = false;
     }
 
-    const categories = await Category.find(filter).sort({ createdAt: -1 }).lean();
+    const categories = await Category.find(filter).sort({ createdAt: 1 }).lean();
 
     // Attach subcategory counts to each category
     const categoryIds = categories.map((cat) => cat._id);
@@ -306,7 +306,7 @@ export const getAllSubcategories = async (req, res, next) => {
 
     const subcategories = await Subcategory.find(filter)
       .populate("category", "name slug")
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: 1 });
 
     return sendSuccess(res, 200, "Subcategories retrieved successfully", {
       subcategories,

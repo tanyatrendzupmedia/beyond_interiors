@@ -21,6 +21,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { useCart, useWishlist } from "../../context/CartWishlistContext.jsx";
 import NotificationBell from "./NotificationBell.jsx";
 import { CATEGORY_SUBCATEGORY_MAP } from "../../data/productsData.js";
+import { getPublicCategories, getPublicSubcategories } from "../../api/categoryApi.js";
 
 // STRICT 10 Product Categories for Beyond Interiors
 export const STORE_CATEGORIES = [
@@ -112,6 +113,76 @@ const IkeaNavbar = () => {
   const accountMenuRef = useRef(null);
   const scrollContainerRef = useRef(null);
   const mobileSearchInputRef = useRef(null);
+
+  // Dynamic Categories & Subcategories fetched from backend with instant fallback
+  const [categories, setCategories] = useState(STORE_CATEGORIES);
+  const [categorySubcategoryMap, setCategorySubcategoryMap] = useState(CATEGORY_SUBCATEGORY_MAP);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadDynamicCategories = async () => {
+      try {
+        const [catRes, subRes] = await Promise.all([
+          getPublicCategories({ status: "active" }),
+          getPublicSubcategories({ status: "active" }),
+        ]);
+
+        const remoteCats = catRes?.data?.categories || catRes?.categories || [];
+        const remoteSubs = subRes?.data?.subcategories || subRes?.subcategories || [];
+
+        if (isMounted && remoteCats.length > 0) {
+          const mappedCats = remoteCats.map((cat) => {
+            const fallback = STORE_CATEGORIES.find(
+              (d) => d.name.toLowerCase() === cat.name.toLowerCase()
+            );
+            let catImg = cat.image || fallback?.image;
+            if (!catImg) {
+              catImg =
+                "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=100&q=80";
+            }
+            return {
+              id: cat.slug || cat._id,
+              name: cat.name,
+              categoryParam:
+                cat.slug || cat.name.toLowerCase().replace(/&/g, "").replace(/\s+/g, "-"),
+              image: catImg,
+              _id: cat._id,
+            };
+          });
+          setCategories(mappedCats);
+
+          // Build dynamic category-subcategory mapping
+          const subMap = {};
+          mappedCats.forEach((cat) => {
+            const matchingSubs = remoteSubs.filter((sub) => {
+              const pId = typeof sub.category === "object" ? sub.category?._id : sub.category;
+              const pName = typeof sub.category === "object" ? sub.category?.name : null;
+              return (
+                (cat._id && pId && String(pId) === String(cat._id)) ||
+                (pName && pName.toLowerCase() === cat.name.toLowerCase())
+              );
+            });
+
+            if (matchingSubs.length > 0) {
+              subMap[cat.name] = matchingSubs.map((s) => s.name);
+            } else if (CATEGORY_SUBCATEGORY_MAP[cat.name]) {
+              subMap[cat.name] = CATEGORY_SUBCATEGORY_MAP[cat.name];
+            } else {
+              subMap[cat.name] = [];
+            }
+          });
+          setCategorySubcategoryMap(subMap);
+        }
+      } catch (err) {
+        console.warn("Categories dynamic load fallback:", err);
+      }
+    };
+
+    loadDynamicCategories();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const activeCategory = searchParams.get("category") || "";
 
@@ -470,8 +541,8 @@ const IkeaNavbar = () => {
               <span className="whitespace-nowrap">All Categories</span>
             </Link>
 
-            {/* 10 Exact Categories with Mini Preview Avatars */}
-            {STORE_CATEGORIES.map((cat) => {
+            {/* Dynamic Categories with Mini Preview Avatars */}
+            {categories.map((cat) => {
               const isSelected = activeCategory.toLowerCase() === cat.categoryParam.toLowerCase();
               return (
                 <Link
@@ -590,10 +661,10 @@ const IkeaNavbar = () => {
             </span>
           </div>
 
-          {/* 10 Categories Accordion (Urban Ladder Pattern) */}
+          {/* Dynamic Categories Accordion (Urban Ladder Pattern) */}
           <div className="divide-y divide-stone-100/70">
-            {STORE_CATEGORIES.map((cat) => {
-              const subcategories = CATEGORY_SUBCATEGORY_MAP[cat.name] || [];
+            {categories.map((cat) => {
+              const subcategories = categorySubcategoryMap[cat.name] || [];
               const isExpanded = expandedCategory === cat.id;
 
               return (

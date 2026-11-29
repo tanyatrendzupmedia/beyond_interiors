@@ -3,7 +3,11 @@ import {
   getAllProducts,
   getProductById,
 } from "../controllers/productController.js";
-import { getAllCategories } from "../controllers/categoryController.js";
+import {
+  getAllCategories,
+  getAllSubcategories,
+} from "../controllers/categoryController.js";
+import { getAllBanners } from "../controllers/bannerController.js";
 import {
   getPublicInstallationServices,
   trackOrderByNumber,
@@ -18,6 +22,8 @@ const router = express.Router();
 router.get("/products", getAllProducts);
 router.get("/products/:id", getProductById);
 router.get("/categories", getAllCategories);
+router.get("/subcategories", getAllSubcategories);
+router.get("/banners", getAllBanners);
 
 // Installation Services & Booking
 router.get("/installations/services", getPublicInstallationServices);

@@ -1,4 +1,7 @@
+import mongoose from "mongoose";
 import Order from "../models/order.js";
+import Product from "../models/product.js";
+import InstallationBooking from "../models/installationBooking.js";
 import { sendSuccess, sendError } from "../utils/apiResponse.js";
 
 /**
@@ -86,19 +89,39 @@ export const getAllOrders = async (req, res, next) => {
 };
 
 /**
- * @desc    Get detailed order by ID
- * @route   GET /api/admin/orders/:id
- * @access  Private (Admin)
+ * @desc    Get detailed order by ID or orderNumber
+ * @route   GET /api/orders/:id or /api/admin/orders/:id
+ * @access  Private (Customer or Admin)
  */
 export const getOrderById = async (req, res, next) => {
   try {
-    const order = await Order.findById(req.params.id).populate(
-      "customer",
-      "name email phone status createdAt"
-    );
+    const { id } = req.params;
+    let order = null;
+
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      order = await Order.findById(id).populate(
+        "customer",
+        "name email phone status createdAt"
+      );
+    }
+
+    if (!order) {
+      order = await Order.findOne({ orderNumber: id.toUpperCase() }).populate(
+        "customer",
+        "name email phone status createdAt"
+      );
+    }
 
     if (!order) {
       return sendError(res, 404, "Order not found.");
+    }
+
+    // Customer can only view their own orders
+    if (req.user && req.user.role === "customer") {
+      const orderCustomerId = order.customer?._id || order.customer;
+      if (orderCustomerId.toString() !== req.user._id.toString()) {
+        return sendError(res, 403, "Access denied to this order.");
+      }
     }
 
     return sendSuccess(res, 200, "Order details retrieved", { order });
@@ -254,10 +277,163 @@ export const cancelOrder = async (req, res, next) => {
   }
 };
 
+/**
+ * @desc    Create a new customer order
+ * @route   POST /api/orders
+ * @access  Private (Customer & Admin)
+ */
+export const createOrder = async (req, res, next) => {
+  try {
+    const {
+      items,
+      shippingAddress,
+      offlinePayment,
+      subtotal,
+      shippingFee,
+      installationTotal,
+      discount,
+      totalAmount,
+      expectedDeliveryDate,
+      notes,
+    } = req.body;
+
+    if (!items || !Array.isArray(items) || items.length === 0) {
+      return sendError(res, 400, "An order must contain at least one item.");
+    }
+
+    if (
+      !shippingAddress ||
+      !shippingAddress.fullName ||
+      !shippingAddress.phone ||
+      !shippingAddress.street ||
+      !shippingAddress.city ||
+      !shippingAddress.pinCode
+    ) {
+      return sendError(res, 400, "Complete shipping address is required.");
+    }
+
+    let defaultProduct = null;
+    const sanitizedItems = [];
+
+    for (const item of items) {
+      let productId = item.product || item.productId;
+      const isValid = productId && mongoose.Types.ObjectId.isValid(productId);
+
+      if (!isValid) {
+        if (!defaultProduct) {
+          defaultProduct = await Product.findOne().select("_id name");
+        }
+        productId = defaultProduct ? defaultProduct._id : new mongoose.Types.ObjectId();
+      }
+
+      sanitizedItems.push({
+        product: productId,
+        variantId: item.variantId || item.sku || "",
+        sku: item.sku || "BI-SKU",
+        name: item.name || "Interior Product",
+        image: item.image || "",
+        price: Number(item.price || 0),
+        quantity: Math.max(1, Number(item.quantity || 1)),
+        subtotal: Number(item.subtotal || (item.price * item.quantity)),
+      });
+    }
+
+    const timestamp = Date.now().toString().slice(-6);
+    const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const orderNumber = `BI-ORD-${timestamp}-${randomSuffix}`;
+
+    const order = new Order({
+      orderNumber,
+      customer: req.user._id,
+      items: sanitizedItems,
+      shippingAddress: {
+        fullName: shippingAddress.fullName.trim(),
+        phone: shippingAddress.phone.trim(),
+        street: shippingAddress.street.trim(),
+        landmark: shippingAddress.landmark ? shippingAddress.landmark.trim() : "",
+        city: shippingAddress.city.trim(),
+        state: shippingAddress.state ? shippingAddress.state.trim() : "Haryana",
+        pinCode: shippingAddress.pinCode.trim(),
+      },
+      orderStatus: "pending",
+      offlinePayment: {
+        method: offlinePayment?.method || "cash_on_delivery",
+        status: "unpaid",
+        amountReceived: 0,
+        notes: offlinePayment?.notes || "Offline payment pending collection upon delivery.",
+      },
+      subtotal: Number(subtotal || 0),
+      shippingFee: Number(shippingFee || 0),
+      totalAmount: Number(totalAmount || subtotal || 0),
+      expectedDeliveryDate: expectedDeliveryDate || "Within 4-7 business days",
+      notes: notes || "",
+    });
+
+    await order.save();
+    await order.populate("customer", "name email phone");
+
+    // Automatically create linked Installation bookings for items with installation selected
+    const installationItems = items.filter((it) => it.includeInstallation);
+    for (const instItem of installationItems) {
+      try {
+        const insTimestamp = Date.now().toString().slice(-6);
+        const insSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
+        const bookingNumber = `BI-INS-${insTimestamp}-${insSuffix}`;
+
+        let prefDate = new Date();
+        prefDate.setDate(prefDate.getDate() + 5);
+
+        await InstallationBooking.create({
+          bookingNumber,
+          customer: req.user._id,
+          order: order._id,
+          serviceType: `Certified Assembly & Installation for ${instItem.name}`,
+          preferredDate: prefDate,
+          timeSlot: "10:00 AM - 02:00 PM",
+          address: {
+            street: shippingAddress.street,
+            city: shippingAddress.city,
+            state: shippingAddress.state || "",
+            pinCode: shippingAddress.pinCode,
+          },
+          notes: `Created automatically with order ${order.orderNumber}`,
+          status: "requested",
+        });
+      } catch (insErr) {
+        console.error("Auto installation creation error:", insErr);
+      }
+    }
+
+    return sendSuccess(res, 201, "Order placed successfully", { order });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Get orders for the logged-in customer
+ * @route   GET /api/orders/my-orders
+ * @access  Private (Customer & Admin)
+ */
+export const getMyOrders = async (req, res, next) => {
+  try {
+    const orders = await Order.find({ customer: req.user._id })
+      .sort({ createdAt: -1 })
+      .populate("customer", "name email phone")
+      .lean();
+
+    return sendSuccess(res, 200, "Customer orders retrieved successfully", { orders });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   getAllOrders,
   getOrderById,
   updateOrderStatus,
   updatePaymentRecord,
   cancelOrder,
+  createOrder,
+  getMyOrders,
 };

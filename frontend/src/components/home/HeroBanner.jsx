@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { ChevronRight } from "lucide-react";
+import { getPublicBanners } from "../../api/bannerApi.js";
 
 export const DEFAULT_HERO_SLIDES = [
   {
@@ -45,9 +46,64 @@ export const DEFAULT_HERO_SLIDES = [
 ];
 
 const HeroBanner = ({
-  slides = DEFAULT_HERO_SLIDES,
-  autoPlayInterval = 3000,
+  slides: propSlides,
+  autoPlayInterval = 3500,
 }) => {
+  const [slides, setSlides] = useState(propSlides || DEFAULT_HERO_SLIDES);
+
+  useEffect(() => {
+    if (propSlides && propSlides.length > 0) {
+      setSlides(propSlides);
+      return;
+    }
+
+    let isMounted = true;
+    const fetchLiveBanners = async () => {
+      try {
+        const res = await getPublicBanners({ isActive: true });
+        const remoteBanners = res?.data?.banners || res?.banners || [];
+        if (isMounted && remoteBanners.length > 0) {
+          const mapped = remoteBanners.map((b, idx) => {
+            const rawTitle = (b.title || "").trim();
+            const words = rawTitle.split(" ");
+            let line1 = "";
+            let line2 = "";
+            if (words.length > 1) {
+              line1 = words[0];
+              line2 = words.slice(1).join(" ");
+            } else {
+              line1 = rawTitle;
+              line2 = "";
+            }
+
+            return {
+              id: b._id || idx + 1,
+              title: rawTitle,
+              titleLine1: line1,
+              titleLine2: line2,
+              subtitle:
+                b.subtitle ||
+                "Sculptural comfort and architectural craftsmanship tailored for modern living.",
+              buttonText: "Shop the Look",
+              buttonLink: b.linkUrl || "/products",
+              imageUrl: b.imageUrl,
+              altText: rawTitle || "Beyond Interiors Luxury Home Banner",
+              tagline: "CURATED ARCHITECTURAL EDIT",
+            };
+          });
+          setSlides(mapped);
+        }
+      } catch (err) {
+        console.warn("HeroBanner live banners fetch fallback:", err);
+      }
+    };
+
+    fetchLiveBanners();
+    return () => {
+      isMounted = false;
+    };
+  }, [propSlides]);
+
   const totalSlides = slides.length;
   const extendedSlides = totalSlides > 1 ? [...slides, slides[0]] : slides;
 
@@ -55,6 +111,10 @@ const HeroBanner = ({
   const [isTransitioning, setIsTransitioning] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
   const timerRef = useRef(null);
+
+  useEffect(() => {
+    setCurrentIndex(0);
+  }, [slides]);
 
   const activeDotIndex = currentIndex % totalSlides;
 
@@ -193,10 +253,16 @@ const HeroBanner = ({
                         text-[clamp(1.85rem,5vw,4.25rem)]
                       "
                     >
-                      <span className="block font-medium opacity-90">
-                        {slide.titleLine1}
-                      </span>
-                      <span className="block">{slide.titleLine2}</span>
+                      {slide.titleLine1 && slide.titleLine2 ? (
+                        <>
+                          <span className="block font-medium opacity-90">
+                            {slide.titleLine1}
+                          </span>
+                          <span className="block">{slide.titleLine2}</span>
+                        </>
+                      ) : (
+                        <span className="block">{slide.title || slide.titleLine2 || slide.titleLine1}</span>
+                      )}
                     </h1>
 
                     {/* SUBTITLE */}

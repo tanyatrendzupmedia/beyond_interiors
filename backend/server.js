@@ -68,6 +68,8 @@ app.use("/api", publicRoutes);
 // API Routes
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/installations", installationRoutes);
 app.use("/api/admin/dashboard", dashboardRoutes);
 app.use("/api/admin/products", productRoutes);
 app.use("/api/admin/customers", customerRoutes);

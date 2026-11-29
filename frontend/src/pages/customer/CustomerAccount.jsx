@@ -1028,7 +1028,11 @@ const CustomerAccount = () => {
                                 {ins.order && (
                                   <span className="text-stone-500 text-[11px] mt-0.5 block">
                                     Linked to Order:{" "}
-                                    <strong className="text-stone-800 font-mono">{ins.order}</strong>
+                                    <strong className="text-stone-800 font-mono">
+                                      {typeof ins.order === "object"
+                                        ? ins.order.orderNumber || ins.order._id
+                                        : ins.order}
+                                    </strong>
                                   </span>
                                 )}
                               </div>
@@ -1092,8 +1096,11 @@ const CustomerAccount = () => {
                             <div className="p-4 rounded-2xl bg-white border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                               <div className="flex items-center gap-4">
                                 <img
-                                  src={ins.product?.image}
-                                  alt={ins.product?.name}
+                                  src={
+                                    ins.product?.image ||
+                                    "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=300&q=80"
+                                  }
+                                  alt={ins.product?.name || ins.serviceType}
                                   className="w-16 h-16 rounded-xl object-contain bg-stone-50 border border-stone-100 p-1.5 shrink-0"
                                 />
                                 <div>
@@ -1101,10 +1108,19 @@ const CustomerAccount = () => {
                                     {ins.serviceType}
                                   </span>
                                   <h4 className="font-serif font-bold text-sm text-stone-900 mt-0.5">
-                                    {ins.product?.name}
+                                    {ins.product?.name || ins.serviceType}
                                   </h4>
                                   <span className="text-[11px] text-stone-500 block mt-0.5">
-                                    Appointment: {ins.scheduledDate} ({ins.timeSlot})
+                                    Appointment:{" "}
+                                    {ins.scheduledDate ||
+                                      (ins.preferredDate
+                                        ? new Date(ins.preferredDate).toLocaleDateString("en-IN", {
+                                            day: "numeric",
+                                            month: "short",
+                                            year: "numeric",
+                                          })
+                                        : "Scheduled Soon")}{" "}
+                                    ({ins.timeSlot})
                                   </span>
                                 </div>
                               </div>
@@ -1520,10 +1536,10 @@ const CustomerAccount = () => {
                 {selectedInstallationDetails.serviceType}
               </span>
               <p className="text-stone-600">
-                Product: <strong>{selectedInstallationDetails.product?.name}</strong>
+                Product: <strong>{selectedInstallationDetails.product?.name || selectedInstallationDetails.serviceType}</strong>
               </p>
               <p className="text-stone-600">
-                Scheduled Slot: {selectedInstallationDetails.scheduledDate} ({selectedInstallationDetails.timeSlot})
+                Scheduled Slot: {selectedInstallationDetails.scheduledDate || (selectedInstallationDetails.preferredDate ? new Date(selectedInstallationDetails.preferredDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Scheduled Soon")} ({selectedInstallationDetails.timeSlot})
               </p>
             </div>
 

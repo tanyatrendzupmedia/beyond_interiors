@@ -1,3 +1,5 @@
+import axiosClient from "../api/axiosClient.js";
+
 /**
  * Order Management Service
  * Manages customer order placement, order lifecycle tracking, history, and offline payments.
@@ -179,10 +181,20 @@ const saveToStorage = (orders) => {
 
 export const orderService = {
   /**
-   * Fetch all orders (optionally filtered by customer email/phone)
+   * Fetch all orders (with live backend synchronization & cached fallback)
    */
   async getOrders(customerIdentifier = null) {
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    try {
+      const res = await axiosClient.get("/orders/my-orders");
+      const backendOrders = res?.data?.orders || res?.orders;
+      if (backendOrders && Array.isArray(backendOrders) && backendOrders.length > 0) {
+        saveToStorage(backendOrders);
+        return backendOrders;
+      }
+    } catch (err) {
+      console.warn("Backend orders unreachable, reading cached orders:", err?.message || err);
+    }
+
     const all = loadFromStorage();
     if (!customerIdentifier) return all;
 
@@ -197,17 +209,38 @@ export const orderService = {
    * Fetch a single order by its ID or orderNumber
    */
   async getOrderById(orderQuery) {
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    const query = String(orderQuery).trim();
+    try {
+      const res = await axiosClient.get(`/orders/${query}`);
+      const backendOrder = res?.data?.order || res?.order;
+      if (backendOrder) {
+        return backendOrder;
+      }
+    } catch (err) {
+      // Fallback to local cache
+    }
+
     const all = loadFromStorage();
-    const query = String(orderQuery).trim().toUpperCase();
-    return all.find((ord) => ord._id === orderQuery || ord.orderNumber.toUpperCase() === query) || null;
+    const upper = query.toUpperCase();
+    return all.find((ord) => ord._id === orderQuery || ord.orderNumber?.toUpperCase() === upper) || null;
   },
 
   /**
-   * Create a new order upon checkout completion
+   * Create a new order upon checkout completion (synchronized with backend & cached)
    */
   async createOrder(orderPayload) {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    try {
+      const res = await axiosClient.post("/orders", orderPayload);
+      const createdBackendOrder = res?.data?.order || res?.order;
+      if (createdBackendOrder) {
+        const all = loadFromStorage();
+        saveToStorage([createdBackendOrder, ...all.filter((o) => o._id !== createdBackendOrder._id)]);
+        return createdBackendOrder;
+      }
+    } catch (err) {
+      console.warn("Backend order creation failed, persisting to local store:", err?.message || err);
+    }
+
     const all = loadFromStorage();
 
     const timestamp = Date.now().toString().slice(-6);
@@ -311,7 +344,12 @@ export const orderService = {
    * Cancel an order
    */
   async cancelOrder(orderId, cancellationReason = "Cancelled by customer") {
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    try {
+      await axiosClient.post(`/orders/${orderId}/cancel`, { reason: cancellationReason });
+    } catch (err) {
+      console.warn("Backend order cancellation failed, cancelling locally:", err?.message || err);
+    }
+
     const all = loadFromStorage();
     const index = all.findIndex((ord) => ord._id === orderId || ord.orderNumber === orderId);
     if (index === -1) throw new Error("Order not found");
