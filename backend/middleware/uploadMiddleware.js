@@ -6,8 +6,11 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Ensure uploads directory exists
-const uploadDir = path.resolve(__dirname, "../uploads");
+// Use /tmp/uploads on Vercel serverless (read-only codebase filesystem), backend/uploads locally
+const uploadDir = process.env.VERCEL
+  ? "/tmp/uploads"
+  : path.resolve(__dirname, "../uploads");
+
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }

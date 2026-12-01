@@ -4,12 +4,14 @@
  */
 
 export const getCookieOptions = (rememberMe = true) => {
-  const isProduction = process.env.NODE_ENV === "production";
+  const isProduction =
+    process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+  const isVercelMonorepo = Boolean(process.env.VERCEL);
 
   const options = {
     httpOnly: true, // Prevents client-side JavaScript access (XSS mitigation)
     secure: isProduction, // HTTPS only in production
-    sameSite: isProduction ? "none" : "lax", // 'lax' for local dev, 'none' with secure for cross-site prod
+    sameSite: isVercelMonorepo ? "lax" : isProduction ? "none" : "lax",
     path: "/",
   };
 
@@ -22,12 +24,14 @@ export const getCookieOptions = (rememberMe = true) => {
 };
 
 export const getClearCookieOptions = () => {
-  const isProduction = process.env.NODE_ENV === "production";
+  const isProduction =
+    process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+  const isVercelMonorepo = Boolean(process.env.VERCEL);
 
   return {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
+    sameSite: isVercelMonorepo ? "lax" : isProduction ? "none" : "lax",
     path: "/",
   };
 };

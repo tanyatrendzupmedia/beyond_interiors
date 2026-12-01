@@ -6,7 +6,9 @@ import axios from "axios";
  * - withCredentials: true ensures HTTP-only authentication cookies are automatically sent & received
  */
 const axiosClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  baseURL:
+    import.meta.env.VITE_API_URL ||
+    (import.meta.env.PROD ? "/api" : "http://localhost:5000/api"),
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
