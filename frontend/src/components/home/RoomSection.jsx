@@ -4,9 +4,14 @@ import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectCoverflow } from "swiper/modules";
-
 import "swiper/css";
 import "swiper/css/effect-coverflow";
+import room1 from "../../assets/images/home/rooms/room1.avif";
+import room2 from "../../assets/images/home/rooms/room2.avif";
+import room3 from "../../assets/images/home/rooms/room3.avif";
+import room4 from "../../assets/images/home/rooms/room4.avif";
+import room5 from "../../assets/images/home/rooms/room5.avif";
+import room6 from "../../assets/images/home/rooms/room6.avif";
 
 export const ROOM_COLLECTIONS = [
   {
@@ -22,8 +27,7 @@ export const ROOM_COLLECTIONS = [
       "On-site Fitting",
     ],
     link: "/products?category=furniture",
-    imageUrl:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80",
+    imageUrl: room1,
     altText: "Curated Luxury Living Room Sanctuary",
   },
   {
@@ -39,8 +43,7 @@ export const ROOM_COLLECTIONS = [
       "Site Survey",
     ],
     link: "/products?category=furniture",
-    imageUrl:
-      "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1200&q=80",
+    imageUrl: room2,
     altText: "Bespoke Master Bedroom Suite",
   },
   {
@@ -56,8 +59,7 @@ export const ROOM_COLLECTIONS = [
       "Leveling & Setup",
     ],
     link: "/products?category=furniture",
-    imageUrl:
-      "https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1200&q=80",
+    imageUrl: room3,
     altText: "Artisan Dining Room Gallery",
   },
   {
@@ -73,8 +75,7 @@ export const ROOM_COLLECTIONS = [
       "Turnkey Fitting",
     ],
     link: "/products?category=modular-kitchen",
-    imageUrl:
-      "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=80",
+    imageUrl: room4,
     altText: "Architectural Modular Kitchen Atelier",
   },
   {
@@ -90,8 +91,7 @@ export const ROOM_COLLECTIONS = [
       "Cable Management",
     ],
     link: "/products?category=furniture",
-    imageUrl:
-      "https://images.unsplash.com/photo-1524758631624-e282e304c36?auto=format&fit=crop&w=1200&q=80",
+    imageUrl: room5,
     altText: "Executive Study and Home Office",
   },
   {
@@ -107,8 +107,7 @@ export const ROOM_COLLECTIONS = [
       "Certified Plumbing",
     ],
     link: "/products?category=bathroom-products",
-    imageUrl:
-      "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1200&q=80",
+    imageUrl: room6,
     altText: "Wellness Spa Bathroom",
   },
 ];

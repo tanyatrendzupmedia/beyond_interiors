@@ -3,6 +3,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { motion } from "motion/react";
 import { ArrowRight, Ruler, Palette, Wrench } from "lucide-react";
+import process1 from "../../assets/images/home/process/process1.avif";
+import process2 from "../../assets/images/home/process/process2.avif";
+import process3 from "../../assets/images/home/process/process3.avif";
 
 /**
  * HOW IT WORKS CONFIGURATION FOR BEYOND INTERIORS
@@ -14,8 +17,7 @@ export const HOW_IT_WORKS_STEPS = [
     subtitle: "DISCOVERY & SELECTION",
     description:
       "Browse our curated catalog of luxury furniture, designer lighting, wallpapers, and finishes. Discover 10 signature collections crafted for modern sanctuaries.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=80",
+    imageUrl: process1,
     altText: "Architect and designer reviewing floor plans and material swatches",
     icon: Ruler,
     highlight: "Curated Design Catalog",
@@ -26,8 +28,7 @@ export const HOW_IT_WORKS_STEPS = [
     subtitle: "MATERIAL & 3D PLANNING",
     description:
       "Select bespoke upholstery fabrics, wood veneers, and modular dimensions. Review technical specs and realistic architectural visualizations to ensure every detail fits your space with millimetric precision.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=80",
+    imageUrl: process2,
     altText: "Architectural 3D render and customized modular layout planning",
     icon: Palette,
     highlight: "Custom Tailored Finishes",
@@ -38,8 +39,7 @@ export const HOW_IT_WORKS_STEPS = [
     subtitle: "TURNKEY CRAFTSMANSHIP",
     description:
       "Sit back while our master craftsmen and certified technicians handle doorstep delivery, precision wall-mounting, and turnkey fitment. Inspect your completed sanctuary and pay via verified offline payment.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80",
+    imageUrl: process3,
     altText: "Flawlessly completed luxury interior space ready for modern living",
     icon: Wrench,
     highlight: "Certified Precision Fitting",

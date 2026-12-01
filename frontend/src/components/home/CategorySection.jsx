@@ -2,6 +2,16 @@ import React, { useRef, useState } from "react";
 import { Link } from "react-router";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence, useInView } from "motion/react";
+import furniture from "../../assets/images/categories/furniture.png";
+import lighting from "../../assets/images/categories/lighting.png";
+import wallpapers from "../../assets/images/categories/wallpapers.png";
+import wallPanels from "../../assets/images/categories/wall_panels.png";
+import flooring from "../../assets/images/categories/flooring.png";
+import curtains from "../../assets/images/categories/curtains_&_blinds.png";
+import homeDecor from "../../assets/images/categories/home_decor.png";
+import modularKitchen from "../../assets/images/categories/modular_kitchen.png";
+import rugs from "../../assets/images/categories/rugs_&_carpets.png";
+import bathroom from "../../assets/images/categories/bathroom_products.png";
 
 // Reusable motion component
 const MotionLink = motion(Link);
@@ -19,7 +29,7 @@ export const CATEGORY_PAGES = [
       badge: "Living & Lounge",
       headline: "Architectural Living: Handcrafted Sofas & Sculptural Lounge Seating",
       link: "/products?category=furniture",
-      imageUrl: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&q=80",
+      imageUrl: furniture,
       altText: "Handcrafted Luxury Furniture",
     },
     {
@@ -29,7 +39,7 @@ export const CATEGORY_PAGES = [
       badge: "Architectural Lights",
       headline: "Ambient Illumination: Sculptural Pendants, Sconces & Floor Lamps",
       link: "/products?category=lighting",
-      imageUrl: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1200&q=80",
+      imageUrl: lighting,
       altText: "Architectural Ambient Lighting",
     },
     {
@@ -39,7 +49,7 @@ export const CATEGORY_PAGES = [
       badge: "Wall Artistry",
       headline: "Textured Murals & Botanicals: Transform Walls into Tactile Masterpieces",
       link: "/products?category=wallpapers",
-      imageUrl: "https://images.unsplash.com/photo-1615873968403-89e068629265?auto=format&fit=crop&w=1400&q=85",
+      imageUrl: wallpapers,
       altText: "Designer Textured Wallpapers",
     },
     {
@@ -49,7 +59,7 @@ export const CATEGORY_PAGES = [
       badge: "Fluted & Slat Panels",
       headline: "Acoustic Slats & Fluted Panels: Contemporary Dimensional Depth",
       link: "/products?category=wall-panels",
-      imageUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56c0?auto=format&fit=crop&w=1200&q=80",
+      imageUrl: wallPanels,
       altText: "Fluted Wood Wall Panels",
     },
     {
@@ -59,7 +69,7 @@ export const CATEGORY_PAGES = [
       badge: "Hardwood & Stone",
       headline: "Engineered Oak & Herringbone: Timeless Foundations for Refined Living",
       link: "/products?category=flooring",
-      imageUrl: "https://images.unsplash.com/photo-1581858726788-75bc0f6a952d?auto=format&fit=crop&w=1200&q=80",
+      imageUrl: flooring,
       altText: "Engineered Hardwood Flooring",
     },
   ],
@@ -71,7 +81,7 @@ export const CATEGORY_PAGES = [
       badge: "Window Couture",
       headline: "Custom Drapery: Sheer Belgian Linens & Motorised Acoustic Blinds",
       link: "/products?category=curtains-and-blinds",
-      imageUrl: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80",
+      imageUrl: curtains,
       altText: "Custom Curtains and Blinds",
     },
     {
@@ -81,7 +91,7 @@ export const CATEGORY_PAGES = [
       badge: "Artisan Accents",
       headline: "Sculptural Accents: Ceramic Vessels, Trays & Minimalist Tableware",
       link: "/products?category=home-decor",
-      imageUrl: "https://images.unsplash.com/photo-1616046229478-9901c5536a45?auto=format&fit=crop&w=1200&q=80",
+      imageUrl: homeDecor,
       altText: "Artisan Home Decor Accents",
     },
     {
@@ -91,7 +101,7 @@ export const CATEGORY_PAGES = [
       badge: "Culinary Sanctuaries",
       headline: "Architectural Kitchens: Seamless Cabinetry, Quartz Tops & Island Units",
       link: "/products?category=modular-kitchen",
-      imageUrl: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1400&q=85",
+      imageUrl: modularKitchen,
       altText: "Bespoke Modular Kitchen",
     },
     {
@@ -101,7 +111,7 @@ export const CATEGORY_PAGES = [
       badge: "Artisanal Weaves",
       headline: "Textured Floor Art: High-Pile Berber & Hand-Knotted Wool Carpets",
       link: "/products?category=rugs-and-carpets",
-      imageUrl: "https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=1200&q=80",
+      imageUrl: rugs,
       altText: "Handcrafted Rugs and Carpets",
     },
     {
@@ -111,7 +121,7 @@ export const CATEGORY_PAGES = [
       badge: "Spa & Wellness",
       headline: "Wellness Sanctuaries: Fluted Vanities, Stone Basins & Brass Hardware",
       link: "/products?category=bathroom-products",
-      imageUrl: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1200&q=80",
+      imageUrl: bathroom,
       altText: "Luxury Bathroom Products",
     },
   ],
