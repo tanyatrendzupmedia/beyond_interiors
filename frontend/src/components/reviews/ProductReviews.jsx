@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Star,
   CheckCircle,
@@ -9,6 +9,8 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { reviewService } from "../../services/reviewService.js";
 
 const INITIAL_REVIEWS = [
   {
@@ -49,51 +51,88 @@ const INITIAL_REVIEWS = [
   },
 ];
 
-const ProductReviews = ({ productName = "Blanco Lounge Chair" }) => {
-  const [reviews, setReviews] = useState(INITIAL_REVIEWS);
+const ProductReviews = ({
+  productId = null,
+  productName = "Blanco Lounge Chair",
+  productImage = "",
+}) => {
+  const { user } = useAuth();
+  const [reviews, setReviews] = useState([]);
   const [selectedFilter, setSelectedFilter] = useState("all");
   const [modalOpen, setModalOpen] = useState(false);
 
   // Review Form State
-  const [formName, setFormName] = useState("");
+  const [formName, setFormName] = useState(user?.name || "");
   const [formCity, setFormCity] = useState("");
   const [formRating, setFormRating] = useState(5);
   const [formTitle, setFormTitle] = useState("");
   const [formComment, setFormComment] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [submittedToast, setSubmittedToast] = useState(false);
 
-  const averageRating = (
-    reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length
-  ).toFixed(1);
-
-  const handleReviewSubmit = (e) => {
-    e.preventDefault();
-    if (!formName || !formTitle || !formComment) return;
-
-    const newRev = {
-      id: `rev-${Date.now()}`,
-      author: formName,
-      city: formCity || "India",
-      rating: Number(formRating),
-      date: new Date().toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      }),
-      verified: true,
-      title: formTitle,
-      comment: formComment,
-      likes: 0,
+  useEffect(() => {
+    let isMounted = true;
+    const fetchProductReviews = async () => {
+      try {
+        const list = await reviewService.getReviews(productId, productName);
+        if (isMounted) {
+          setReviews(Array.isArray(list) ? list : []);
+        }
+      } catch (err) {
+        if (isMounted) setReviews(INITIAL_REVIEWS);
+      }
     };
+    fetchProductReviews();
+    return () => {
+      isMounted = false;
+    };
+  }, [productId, productName]);
 
-    setReviews([newRev, ...reviews]);
-    setModalOpen(false);
-    setFormName("");
-    setFormCity("");
-    setFormTitle("");
-    setFormComment("");
-    setSubmittedToast(true);
-    setTimeout(() => setSubmittedToast(false), 4000);
+  useEffect(() => {
+    if (user?.name && !formName) {
+      setFormName(user.name);
+    }
+  }, [user?.name]);
+
+  const averageRating =
+    reviews.length > 0
+      ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1)
+      : "0.0";
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    if (!formName || !formTitle || !formComment || submitting) return;
+
+    setSubmitting(true);
+    try {
+      const savedReview = await reviewService.submitReview({
+        productId,
+        productName,
+        productImage,
+        author: formName.trim(),
+        customer: {
+          name: formName.trim(),
+          email: user?.email || "",
+        },
+        city: formCity.trim() || "India",
+        rating: Number(formRating),
+        title: formTitle.trim(),
+        comment: formComment.trim(),
+        reviewType: "product",
+      });
+
+      setReviews((prev) => [savedReview, ...prev]);
+      setModalOpen(false);
+      setFormCity("");
+      setFormTitle("");
+      setFormComment("");
+      setSubmittedToast(true);
+      setTimeout(() => setSubmittedToast(false), 4000);
+    } catch (err) {
+      alert(err.message || "Failed to publish review.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const filteredReviews =
@@ -143,7 +182,7 @@ const ProductReviews = ({ productName = "Blanco Lounge Chair" }) => {
             ))}
           </div>
           <p className="text-xs text-stone-500 font-mono">
-            Based on {reviews.length} verified client purchases
+            Based on {reviews.length} verified client {reviews.length === 1 ? "review" : "reviews"}
           </p>
         </div>
 
@@ -166,49 +205,76 @@ const ProductReviews = ({ productName = "Blanco Lounge Chair" }) => {
 
       {/* Reviews List */}
       <div className="space-y-4">
-        {filteredReviews.map((rev) => (
-          <div
-            key={rev.id}
-            className="bg-white rounded-2xl p-6 border border-stone-200 space-y-3 shadow-2xs"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-stone-100 font-serif font-bold text-xs text-stone-800 flex items-center justify-center">
-                  {rev.author.charAt(0)}
-                </div>
-                <div>
-                  <h4 className="font-bold text-xs text-stone-900 flex items-center gap-1.5">
-                    <span>{rev.author}</span>
-                    {rev.verified && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded font-semibold">
-                        <CheckCircle className="w-3 h-3" />
-                        Verified Buyer
-                      </span>
-                    )}
-                  </h4>
-                  <span className="text-[11px] text-stone-400 font-mono">{rev.city}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <div className="flex items-center text-amber-500">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-3.5 h-3.5 ${i < rev.rating ? "fill-amber-500 text-amber-500" : "text-stone-300"
-                        }`}
-                    />
-                  ))}
-                </div>
-                <span className="text-[11px] text-stone-400 font-mono">{rev.date}</span>
-              </div>
-            </div>
-
-            <h5 className="font-serif font-bold text-sm text-stone-900">{rev.title}</h5>
-
-            <p className="text-xs text-stone-600 leading-relaxed font-light">{rev.comment}</p>
+        {filteredReviews.length === 0 ? (
+          <div className="bg-white rounded-2xl p-8 border border-dashed border-stone-200 text-center space-y-2">
+            <p className="font-serif font-bold text-sm text-stone-800">
+              No reviews yet for {productName}
+            </p>
+            <p className="text-xs text-stone-500">
+              Be the first to share your experience with this architectural piece.
+            </p>
           </div>
-        ))}
+        ) : (
+          filteredReviews.map((rev) => {
+            const authorName = rev.author || rev.customer?.name || "Verified Client";
+            const reviewDate =
+              rev.date ||
+              (rev.createdAt
+                ? new Date(rev.createdAt).toLocaleDateString("en-IN", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })
+                : "");
+
+            return (
+              <div
+                key={rev._id || rev.id}
+                className="bg-white rounded-2xl p-6 border border-stone-200 space-y-3 shadow-2xs"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-full bg-stone-100 font-serif font-bold text-xs text-stone-800 flex items-center justify-center">
+                      {authorName.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-xs text-stone-900 flex items-center gap-1.5">
+                        <span>{authorName}</span>
+                        {(rev.verified || rev.verifiedPurchase) && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded font-semibold">
+                            <CheckCircle className="w-3 h-3" />
+                            Verified Buyer
+                          </span>
+                        )}
+                      </h4>
+                      <span className="text-[11px] text-stone-400 font-mono">
+                        {rev.city || "India"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center text-amber-500">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-3.5 h-3.5 ${
+                            i < rev.rating ? "fill-amber-500 text-amber-500" : "text-stone-300"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-[11px] text-stone-400 font-mono">{reviewDate}</span>
+                  </div>
+                </div>
+
+                <h5 className="font-serif font-bold text-sm text-stone-900">{rev.title}</h5>
+
+                <p className="text-xs text-stone-600 leading-relaxed font-light">{rev.comment}</p>
+              </div>
+            );
+          })
+        )}
       </div>
 
       {/* ================= WRITE A REVIEW MODAL ================= */}
@@ -314,9 +380,10 @@ const ProductReviews = ({ productName = "Blanco Lounge Chair" }) => {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 rounded-full bg-stone-900 hover:bg-[#A73D4D] text-white font-semibold shadow-xs"
+                  disabled={submitting}
+                  className="px-6 py-2 rounded-full bg-stone-900 hover:bg-[#A73D4D] text-white font-semibold shadow-xs disabled:opacity-50 cursor-pointer"
                 >
-                  Submit Review
+                  {submitting ? "Publishing..." : "Submit Review"}
                 </button>
               </div>
             </form>

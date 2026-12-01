@@ -1,49 +1,19 @@
 /**
  * Review & Ratings Service
- * Allows customers to submit reviews for delivered orders and completed installations.
- * Prevents duplicate reviews for the same product and order.
+ * Synchronized with backend Review model (backend/models/review.js) and /api/reviews endpoints.
+ * Allows customers to view product reviews and submit verified reviews.
  */
+import axiosClient from "../api/axiosClient.js";
 
 const STORAGE_KEY = "beyond_interiors_reviews_v1";
-
-const SEED_REVIEWS = [
-  {
-    _id: "rev-seed-001",
-    product: {
-      _id: "673f1d8c1122334455667700",
-      name: "Nordic Fluted Natural Oak Acoustic Wall Panels (Pack of 4)",
-      image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=700&q=80",
-    },
-    order: "BI-ORD-774120",
-    installation: "BI-INS-774120",
-    customer: {
-      name: "Aditya Sharma",
-      email: "aditya.sharma@example.com",
-    },
-    rating: 5,
-    title: "Exceptional acoustic damping & architectural finish",
-    comment:
-      "The natural oak fluted slats completely transformed our formal living room. The wood smell is subtle and rich. Specialist Vikram arrived right on time with precision laser leveling tools. Flawless execution.",
-    reviewType: "product_and_installation",
-    verifiedPurchase: true,
-    images: [
-      "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=500&q=80",
-    ],
-    createdAt: new Date(Date.now() - 4 * 86400000).toISOString(),
-  },
-];
 
 const loadFromStorage = () => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_REVIEWS));
-      return SEED_REVIEWS;
-    }
-    return JSON.parse(raw);
+    return raw ? JSON.parse(raw) : [];
   } catch (e) {
     console.error("Failed to load reviews from storage", e);
-    return SEED_REVIEWS;
+    return [];
   }
 };
 
@@ -57,20 +27,50 @@ const saveToStorage = (reviews) => {
 
 export const reviewService = {
   /**
-   * Fetch all reviews or reviews by product
+   * Fetch all reviews or reviews filtered by productId / productName from backend
    */
-  async getReviews(productId = null) {
-    await new Promise((resolve) => setTimeout(resolve, 200));
+  async getReviews(productId = null, productName = null) {
+    try {
+      const params = {};
+      if (productId) params.productId = productId;
+      else if (productName) params.productName = productName;
+
+      const res = await axiosClient.get("/public/reviews", { params });
+      const backendReviews = res?.data?.reviews || res?.reviews;
+      if (Array.isArray(backendReviews)) {
+        if (!productId && !productName) {
+          saveToStorage(backendReviews);
+        }
+        return backendReviews;
+      }
+    } catch (err) {
+      console.warn("Backend reviews unreachable, reading cache:", err?.message || err);
+    }
+
     const all = loadFromStorage();
-    if (!productId) return all;
-    return all.filter((r) => r.product?._id === productId);
+    if (!productId && !productName) return all;
+    return all.filter(
+      (r) =>
+        (productId && r.product?._id === productId) ||
+        (productName && r.product?.name?.toLowerCase() === productName.toLowerCase())
+    );
   },
 
   /**
-   * Fetch reviews submitted by a specific customer
+   * Fetch reviews submitted by the currently logged-in customer
    */
-  async getCustomerReviews(customerIdentifier) {
-    await new Promise((resolve) => setTimeout(resolve, 200));
+  async getCustomerReviews(customerIdentifier = null) {
+    try {
+      const res = await axiosClient.get("/reviews/my-reviews");
+      const backendReviews = res?.data?.reviews || res?.reviews;
+      if (Array.isArray(backendReviews)) {
+        saveToStorage(backendReviews);
+        return backendReviews;
+      }
+    } catch (err) {
+      console.warn("Backend customer reviews fallback to cache:", err?.message || err);
+    }
+
     const all = loadFromStorage();
     if (!customerIdentifier) return all;
     return all.filter(
@@ -84,16 +84,24 @@ export const reviewService = {
    */
   async canReviewProduct(order, productId) {
     if (!order || order.orderStatus !== "delivered") {
-      return { allowed: false, reason: "Reviews can only be submitted after the order has been delivered." };
+      return {
+        allowed: false,
+        reason: "Reviews can only be submitted after the order has been delivered.",
+      };
     }
 
-    const all = loadFromStorage();
+    const all = await this.getCustomerReviews();
     const existing = all.find(
-      (r) => r.order === order.orderNumber && (r.product?._id === productId || r.product?.id === productId)
+      (r) =>
+        (r.orderNumber === order.orderNumber || r.order === order.orderNumber) &&
+        (r.product?._id === productId || r.product?.id === productId)
     );
 
     if (existing) {
-      return { allowed: false, reason: "You have already reviewed this product for this order." };
+      return {
+        allowed: false,
+        reason: "You have already reviewed this product for this order.",
+      };
     }
 
     return { allowed: true };
@@ -105,53 +113,54 @@ export const reviewService = {
    */
   async canReviewInstallation(installation) {
     if (!installation || installation.status !== "completed") {
-      return { allowed: false, reason: "Installation review is available once the service is completed on site." };
+      return {
+        allowed: false,
+        reason: "Installation review is available once the service is completed on site.",
+      };
     }
 
-    const all = loadFromStorage();
+    const all = await this.getCustomerReviews();
     const existing = all.find((r) => r.installation === installation.bookingNumber);
     if (existing) {
-      return { allowed: false, reason: "You have already submitted an installation review for this booking." };
+      return {
+        allowed: false,
+        reason: "You have already submitted an installation review for this booking.",
+      };
     }
 
     return { allowed: true };
   },
 
   /**
-   * Submit a new review
+   * Submit a new review to backend MongoDB
    */
   async submitReview(payload) {
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    const all = loadFromStorage();
-
-    // Check duplicate
-    if (payload.order && payload.product?._id) {
-      const duplicate = all.find(
-        (r) => r.order === payload.order && r.product?._id === payload.product._id
-      );
-      if (duplicate) {
-        throw new Error("A review has already been submitted for this product and order.");
-      }
-    }
-
-    const newReview = {
-      _id: `rev-${Date.now()}`,
-      product: payload.product,
-      order: payload.order || null,
+    const requestBody = {
+      productId: payload.productId || payload.product?._id || null,
+      productName: payload.productName || payload.product?.name || "",
+      productImage: payload.productImage || payload.product?.image || "",
+      orderNumber: payload.orderNumber || payload.order || null,
       installation: payload.installation || null,
-      customer: payload.customer || { name: "Client", email: "" },
+      author: payload.author || payload.customer?.name || "Verified Client",
+      customer: payload.customer,
+      city: payload.city || "India",
       rating: Number(payload.rating) || 5,
       title: payload.title || "Verified Client Review",
       comment: payload.comment || "",
       reviewType: payload.reviewType || "product",
-      verifiedPurchase: true,
       images: payload.images || [],
-      createdAt: new Date().toISOString(),
     };
 
-    const updated = [newReview, ...all];
-    saveToStorage(updated);
-    return newReview;
+    const res = await axiosClient.post("/public/reviews", requestBody);
+    const created = res?.data?.review || res?.review;
+
+    if (created) {
+      const all = loadFromStorage();
+      saveToStorage([created, ...all]);
+      return created;
+    }
+
+    throw new Error(res?.message || "Failed to submit review.");
   },
 };
 

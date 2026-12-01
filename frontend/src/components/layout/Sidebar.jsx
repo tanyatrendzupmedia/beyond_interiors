@@ -12,7 +12,6 @@ import {
   CalendarCheck,
   Image as ImageIcon,
   X,
-  Compass,
   LogOut,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -58,24 +57,15 @@ const Sidebar = ({ isOpen, onClose }) => {
       >
         {/* Brand Logo & Close Button */}
         <div className="flex h-16 items-center justify-between px-6 shrink-0 border-b border-stone-800">
-          <Link to="/admin/dashboard" className="flex items-center gap-2.5 group">
-            <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform"
-              style={{ backgroundColor: "var(--color-primary)" }}
-            >
-              <Compass className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="font-heading font-bold text-sm tracking-wide text-white block">
-                BEYOND INTERIORS
-              </span>
-              <span
-                className="text-[9px] uppercase tracking-widest font-bold block"
-                style={{ color: "var(--color-secondary)" }}
-              >
-                Admin Portal
-              </span>
-            </div>
+          <Link to="/admin/dashboard" className="flex items-center gap-2 group">
+            <img
+              src="/Beyond Interiors Luxury Logo.png"
+              alt="Beyond Interiors"
+              className="h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-102"
+              onError={(e) => {
+                e.target.style.display = "none";
+              }}
+            />
           </Link>
           <button
             type="button"

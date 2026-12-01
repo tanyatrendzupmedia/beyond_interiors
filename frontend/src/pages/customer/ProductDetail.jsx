@@ -339,7 +339,11 @@ const ProductDetail = () => {
 
         {/* ================= VERIFIED CLIENT REVIEWS SECTION ================= */}
         <div className="mt-16">
-          <ProductReviews productName={product.name} />
+          <ProductReviews
+            productId={product._id}
+            productName={product.name}
+            productImage={product.images?.[0]}
+          />
         </div>
       </main>
     </div>

@@ -8,6 +8,7 @@ import {
   getAllSubcategories,
 } from "../controllers/categoryController.js";
 import { getAllBanners } from "../controllers/bannerController.js";
+import { getReviews, createReview } from "../controllers/reviewController.js";
 import {
   getPublicInstallationServices,
   trackOrderByNumber,
@@ -24,6 +25,10 @@ router.get("/products/:id", getProductById);
 router.get("/categories", getAllCategories);
 router.get("/subcategories", getAllSubcategories);
 router.get("/banners", getAllBanners);
+
+// Public Product & Client Reviews
+router.get("/reviews", getReviews);
+router.post("/reviews", createReview);
 
 // Installation Services & Booking
 router.get("/installations/services", getPublicInstallationServices);

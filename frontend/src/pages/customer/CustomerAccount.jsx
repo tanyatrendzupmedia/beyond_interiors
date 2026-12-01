@@ -282,13 +282,13 @@ const CustomerAccount = () => {
   const [reviewSuccessMsg, setReviewSuccessMsg] = useState("");
 
   const loadReviews = async () => {
-    const list = await reviewService.getReviews();
+    const list = await reviewService.getCustomerReviews(user?.email);
     setMyReviews(list);
   };
 
   useEffect(() => {
     loadReviews();
-  }, []);
+  }, [user?.email]);
 
   // Delivered items eligible for review
   const deliveredItemsToReview = orders
@@ -304,7 +304,7 @@ const CustomerAccount = () => {
       (item) =>
         !myReviews.some(
           (r) =>
-            r.order === item.orderNumber &&
+            (r.orderNumber === item.orderNumber || r.order === item.orderNumber) &&
             (r.product?._id === item.product || r.product?.name === item.name)
         )
     );

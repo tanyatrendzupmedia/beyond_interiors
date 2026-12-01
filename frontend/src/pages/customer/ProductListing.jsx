@@ -391,15 +391,21 @@ const ProductListing = () => {
 
   useEffect(() => {
     if (urlCategory) {
-      const match = categoriesList.find((category) => {
-        const slug = category
+      const normalizeSlug = (str) =>
+        str
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
           .toLowerCase()
           .replace(/&/g, "")
+          .replace(/\band\b/g, "")
           .replace(/\s+/g, "-")
-          .replace(/--+/g, "-");
+          .replace(/--+/g, "-")
+          .replace(/^-+|-+$/g, "");
 
+      const targetSlug = normalizeSlug(urlCategory);
+      const match = categoriesList.find((category) => {
         return (
-          slug === urlCategory.toLowerCase() ||
+          normalizeSlug(category) === targetSlug ||
           category.toLowerCase() === urlCategory.toLowerCase()
         );
       });

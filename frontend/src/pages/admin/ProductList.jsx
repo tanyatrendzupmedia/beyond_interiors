@@ -36,6 +36,7 @@ const ProductList = () => {
         category: selectedCategory !== "all" ? selectedCategory : undefined,
         status: statusFilter !== "all" ? statusFilter : undefined,
         lowStock: stockFilter === "low" ? true : undefined,
+        limit: 500,
       };
 
       const [prodRes, catRes] = await Promise.all([
