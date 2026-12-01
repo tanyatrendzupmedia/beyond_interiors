@@ -1,0 +1,16 @@
+# Vercel CLI local link folder
+.vercel
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Dependencies & build artifacts
+node_modules/
+frontend/dist/
+frontend/dist-ssr/

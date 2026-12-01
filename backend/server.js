@@ -94,8 +94,16 @@ app.use("/api", async (req, res, next) => {
   }
 });
 
-// Base Route
+// Base Routes
 app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "Welcome to BEYOND INTERIORS API",
+    healthCheck: "/api/health",
+  });
+});
+
+app.get("/api", (req, res) => {
   res.json({
     success: true,
     message: "Welcome to BEYOND INTERIORS API",
