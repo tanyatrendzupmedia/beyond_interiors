@@ -3,6 +3,7 @@ import Order from "../models/order.js";
 import Product from "../models/product.js";
 import InstallationBooking from "../models/installationBooking.js";
 import { sendSuccess, sendError } from "../utils/apiResponse.js";
+import { createNotificationRecord } from "./notificationController.js";
 
 /**
  * @desc    Get all orders with rich filtering & pagination
@@ -172,6 +173,14 @@ export const updateOrderStatus = async (req, res, next) => {
     await order.save();
     await order.populate("customer", "name email phone");
 
+    await createNotificationRecord({
+      user: order.customer?._id || order.customer,
+      title: `Order ${order.orderNumber}: ${orderStatus.replace(/_/g, " ")}`,
+      message: `Your order ${order.orderNumber} status has been updated to ${orderStatus.replace(/_/g, " ")}.`,
+      type: "order",
+      link: `/track?type=order&id=${order.orderNumber}`,
+    });
+
     return sendSuccess(res, 200, `Order status updated to ${orderStatus}`, {
       order,
     });
@@ -238,6 +247,16 @@ export const updatePaymentRecord = async (req, res, next) => {
     await order.save();
     await order.populate("customer", "name email phone");
 
+    await createNotificationRecord({
+      user: order.customer?._id || order.customer,
+      title: `Payment Updated: ${order.orderNumber}`,
+      message: `Payment status for order ${order.orderNumber} is now ${String(
+        order.offlinePayment?.status || "updated"
+      ).replace(/_/g, " ")}.`,
+      type: "order",
+      link: `/track?type=order&id=${order.orderNumber}`,
+    });
+
     return sendSuccess(res, 200, "Offline payment record updated successfully", {
       order,
     });
@@ -270,6 +289,14 @@ export const cancelOrder = async (req, res, next) => {
 
     await order.save();
     await order.populate("customer", "name email phone");
+
+    await createNotificationRecord({
+      user: order.customer?._id || order.customer,
+      title: `Order ${order.orderNumber}: cancelled`,
+      message: `Your order ${order.orderNumber} has been cancelled.`,
+      type: "order",
+      link: `/track?type=order&id=${order.orderNumber}`,
+    });
 
     return sendSuccess(res, 200, "Order cancelled successfully", { order });
   } catch (error) {
@@ -403,6 +430,14 @@ export const createOrder = async (req, res, next) => {
         console.error("Auto installation creation error:", insErr);
       }
     }
+
+    await createNotificationRecord({
+      user: req.user._id,
+      title: `Order Placed: ${order.orderNumber}`,
+      message: `Your order ${order.orderNumber} has been placed and is currently pending confirmation.`,
+      type: "order",
+      link: `/track?type=order&id=${order.orderNumber}`,
+    });
 
     return sendSuccess(res, 201, "Order placed successfully", { order });
   } catch (error) {

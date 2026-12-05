@@ -25,6 +25,8 @@ import installationRoutes from "./routes/installationRoutes.js";
 import bannerRoutes from "./routes/bannerRoutes.js";
 import reviewRoutes from "./routes/reviewRoutes.js";
 import publicRoutes from "./routes/publicRoutes.js";
+import aiRoutes from "./routes/aiRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
@@ -116,6 +118,8 @@ app.use("/api/public", publicRoutes);
 app.use("/api", publicRoutes);
 
 // API Routes
+app.use("/api/ai", aiRoutes);
+app.use("/api/notifications", notificationRoutes);
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/orders", orderRoutes);

@@ -1,104 +1,101 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { useAuth } from "./AuthContext.jsx";
+import notificationService from "../services/notificationService.js";
 
 const NotificationContext = createContext();
 
-const STORAGE_KEY = "beyond_notifications_v1";
+const formatRelativeTime = (isoDate) => {
+  if (!isoDate) return "";
+  const diffMs = Date.now() - new Date(isoDate).getTime();
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins} min${mins > 1 ? "s" : ""} ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days} day${days > 1 ? "s" : ""} ago`;
+  return new Date(isoDate).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  });
+};
 
-const DEFAULT_NOTIFICATIONS = [
-  {
-    id: "notif-1",
-    title: "Technician Rajesh Sharma Assigned",
-    message: "Specialist Rajesh Sharma (+91 98201 44552) is confirmed for your Furniture Assembly on Nov 26, 10:00 AM.",
-    type: "installation",
-    link: "/track?type=installation&id=BI-INS-774120",
-    read: false,
-    timestamp: "10 mins ago",
-  },
-  {
-    id: "notif-2",
-    title: "Order Registered: BI-ORD-882103",
-    message: "Your bespoke furniture order has entered atelier fabrication & packing inspection.",
-    type: "order",
-    link: "/track?type=order&id=BI-ORD-882103",
-    read: false,
-    timestamp: "1 hour ago",
-  },
-  {
-    id: "notif-3",
-    title: "White-Glove Installation Available",
-    message: "Add certified turnkey installation to your order for flawless assembly and pattern alignment.",
-    type: "installation",
-    link: "/services",
-    read: true,
-    timestamp: "Yesterday",
-  },
-];
+const normalizeNotification = (item) => ({
+  id: item._id || item.id,
+  title: item.title,
+  message: item.message,
+  type: item.type || "info",
+  link: item.link || "",
+  read: Boolean(item.read),
+  createdAt: item.createdAt,
+  timestamp: item.timestamp || formatRelativeTime(item.createdAt),
+});
 
 export const NotificationProvider = ({ children }) => {
-  const [notifications, setNotifications] = useState(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : DEFAULT_NOTIFICATIONS;
-    } catch {
-      return DEFAULT_NOTIFICATIONS;
+  const { isAuthenticated, user, loading: authLoading } = useAuth();
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const fetchNotifications = useCallback(async () => {
+    if (!isAuthenticated || !user) {
+      setNotifications([]);
+      return;
     }
-  });
+
+    try {
+      setLoading(true);
+      const list = await notificationService.getNotifications();
+      setNotifications(list.map(normalizeNotification));
+    } catch (err) {
+      console.error("Failed to fetch notifications:", err?.message || err);
+    } finally {
+      setLoading(false);
+    }
+  }, [isAuthenticated, user]);
 
   useEffect(() => {
-    const handleSync = () => {
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored) {
-          setNotifications(JSON.parse(stored));
-        }
-      } catch (err) {
-        console.error("Failed to sync notifications", err);
-      }
-    };
-
-    window.addEventListener("beyond_notifications_updated", handleSync);
-    window.addEventListener("storage", handleSync);
-    return () => {
-      window.removeEventListener("beyond_notifications_updated", handleSync);
-      window.removeEventListener("storage", handleSync);
-    };
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(notifications));
-    } catch (e) {
-      console.error(e);
+    if (authLoading) return;
+    if (isAuthenticated && user) {
+      fetchNotifications();
+    } else {
+      setNotifications([]);
     }
-  }, [notifications]);
+  }, [authLoading, isAuthenticated, user, fetchNotifications]);
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const unreadCount = isAuthenticated
+    ? notifications.filter((n) => !n.read).length
+    : 0;
 
-  const markAsRead = (id) => {
+  const markAsRead = async (id) => {
+    if (!isAuthenticated) return;
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
+    try {
+      await notificationService.markAsRead(id);
+    } catch (err) {
+      console.error("Failed to mark notification as read:", err?.message || err);
+    }
   };
 
-  const markAllAsRead = () => {
+  const markAllAsRead = async () => {
+    if (!isAuthenticated) return;
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    try {
+      await notificationService.markAllAsRead();
+    } catch (err) {
+      console.error("Failed to mark all notifications as read:", err?.message || err);
+    }
   };
 
-  const addNotification = ({ title, message, type = "info", link = "" }) => {
-    const newNotif = {
-      id: `notif-${Date.now()}`,
-      title,
-      message,
-      type,
-      link,
-      read: false,
-      timestamp: "Just now",
-    };
-    setNotifications((prev) => [newNotif, ...prev]);
-  };
-
-  const clearNotifications = () => {
+  const clearNotifications = async () => {
+    if (!isAuthenticated) return;
     setNotifications([]);
+    try {
+      await notificationService.clearAll();
+    } catch (err) {
+      console.error("Failed to clear notifications:", err?.message || err);
+    }
   };
 
   return (
@@ -106,9 +103,10 @@ export const NotificationProvider = ({ children }) => {
       value={{
         notifications,
         unreadCount,
+        loading,
+        refreshNotifications: fetchNotifications,
         markAsRead,
         markAllAsRead,
-        addNotification,
         clearNotifications,
       }}
     >

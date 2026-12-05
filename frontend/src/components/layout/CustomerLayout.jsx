@@ -3,6 +3,7 @@ import { Outlet, Navigate } from "react-router";
 import { useAuth } from "../../context/AuthContext.jsx";
 import IkeaNavbar from "../common/IkeaNavbar.jsx";
 import CommonFooter from "../common/CommonFooter.jsx";
+import BeyondAiWidget from "../ai/BeyondAiWidget.jsx";
 
 /**
  * CustomerLayout
@@ -34,6 +35,9 @@ const CustomerLayout = () => {
 
       {/* Consistent 5-Column Luxury Footer */}
       <CommonFooter />
+
+      {/* BEYOND AI Shopping & Interior Concierge */}
+      <BeyondAiWidget />
     </div>
   );
 };

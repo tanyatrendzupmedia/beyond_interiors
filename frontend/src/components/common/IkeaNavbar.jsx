@@ -581,14 +581,14 @@ const IkeaNavbar = () => {
       {mobileMenuOpen && (
         <div
           onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs transition-opacity duration-300 lg:hidden"
+          className="fixed inset-0 z-10000 bg-stone-950/60 backdrop-blur-xs transition-opacity duration-300 lg:hidden"
           aria-hidden="true"
         />
       )}
 
       {/* Slide-out Drawer Panel */}
       <div
-        className={`fixed top-0 bottom-0 left-0 z-50 w-[85%] max-w-[360px] bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out lg:hidden ${
+        className={`fixed top-0 bottom-0 left-0 z-10000 w-[85%] max-w-[360px] bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out lg:hidden ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         role="dialog"

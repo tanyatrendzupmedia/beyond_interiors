@@ -1393,7 +1393,7 @@ const CustomerAccount = () => {
 
       {/* ================= ORDER DETAILS DRAWER / MODAL ================= */}
       {selectedOrderDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-10000 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl border border-stone-200">
             <div className="flex items-center justify-between pb-4 border-b border-stone-200">
               <div>
@@ -1512,7 +1512,7 @@ const CustomerAccount = () => {
 
       {/* ================= INSTALLATION TIMELINE MODAL ================= */}
       {selectedInstallationDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-10000 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl border border-stone-200">
             <div className="flex items-center justify-between pb-4 border-b border-stone-200">
               <div>
@@ -1576,7 +1576,7 @@ const CustomerAccount = () => {
 
       {/* ================= WRITE REVIEW MODAL ================= */}
       {reviewModalOpen && reviewTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-10000 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-stone-200">
             <div className="flex items-center justify-between pb-4 border-b border-stone-200">
               <div>
@@ -1686,7 +1686,7 @@ const CustomerAccount = () => {
 
       {/* ================= ADD/EDIT ADDRESS MODAL ================= */}
       {addressModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-10000 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-stone-200">
             <div className="flex items-center justify-between pb-4 border-b border-stone-200">
               <h3 className="font-serif text-xl font-bold text-stone-900">

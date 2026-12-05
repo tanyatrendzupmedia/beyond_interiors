@@ -88,12 +88,10 @@ function App() {
                 <Route path="/terms" element={<TermsPage />} />
                 <Route path="/terms-and-conditions" element={<Navigate to="/terms" replace />} />
 
-                {/* Notifications Center (Responsive Full-Page on Mobile) */}
-                <Route path="/notifications" element={<NotificationsPage />} />
-
                 {/* Customer Protected Routes (Allowed role: 'customer' only) */}
                 <Route element={<ProtectedRoute allowedRoles={["customer"]} />}>
                   <Route path="/account" element={<CustomerAccount />} />
+                  <Route path="/notifications" element={<NotificationsPage />} />
                 </Route>
               </Route>
 

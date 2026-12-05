@@ -41,7 +41,7 @@ const CartDrawer = () => {
   const remainingForFreeShipping = Math.max(0, shippingThreshold - cartSubtotal);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden font-sans">
+    <div className="fixed inset-0 z-10000 overflow-hidden font-sans">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-stone-900/60 backdrop-blur-xs transition-opacity duration-300 animate-in fade-in"

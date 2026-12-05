@@ -370,7 +370,7 @@ const InstallationServices = () => {
 
       {/* ================= BOOKING MODAL ================= */}
       {bookingModalOpen && activeService && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-10000 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl border border-stone-200 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-stone-100 pb-3">
               <div>
@@ -533,7 +533,7 @@ const InstallationServices = () => {
 
       {/* ================= CONFIRMATION MODAL ================= */}
       {confirmedBooking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-10000 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 text-center shadow-2xl border border-stone-200">
             <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
               <CheckCircle className="w-8 h-8" />

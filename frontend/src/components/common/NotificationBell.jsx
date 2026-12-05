@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import {
   Bell,
   Truck,
@@ -12,10 +12,13 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useNotifications } from "../../context/NotificationContext.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 
 const NotificationBell = () => {
   const { notifications, unreadCount, markAsRead, markAllAsRead, clearNotifications } =
     useNotifications();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -59,31 +62,37 @@ const NotificationBell = () => {
     <div className="relative" ref={dropdownRef}>
       {/* Bell Trigger Button */}
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          if (!isAuthenticated) {
+            navigate("/login");
+            return;
+          }
+          setIsOpen(!isOpen);
+        }}
         className="relative p-2 rounded-full hover:bg-stone-100 text-stone-600 hover:text-stone-900 transition-colors cursor-pointer"
-        aria-label="Open notifications"
-        title="Notifications"
+        aria-label={isAuthenticated ? "Open notifications" : "Sign in to view notifications"}
+        title={isAuthenticated ? "Notifications" : "Sign in to view notifications"}
       >
         <Bell className="w-4 h-4" />
-        {unreadCount > 0 && (
+        {isAuthenticated && unreadCount > 0 && (
           <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#A73D4D] text-white text-[9px] font-bold flex items-center justify-center animate-pulse">
             {unreadCount}
           </span>
         )}
       </button>
 
-      {/* Flyout Dropdown (Full page on mobile screens, floating card on desktop) */}
-      {isOpen && (
+      {/* Flyout Dropdown (Only shown for authenticated users) */}
+      {isAuthenticated && isOpen && (
         <>
           {/* Mobile Backdrop Overlay */}
           <div
-            className="fixed inset-0 z-40 bg-stone-900/40 backdrop-blur-2xs sm:hidden"
+            className="fixed inset-0 z-9999 bg-stone-900/40 backdrop-blur-2xs sm:hidden"
             onClick={() => setIsOpen(false)}
             aria-hidden="true"
           />
 
           <div
-            className="fixed inset-0 z-50 bg-white flex flex-col sm:absolute sm:inset-auto sm:right-0 sm:mt-2 sm:w-96 sm:rounded-2xl sm:shadow-xl sm:border sm:border-stone-200 sm:max-h-[520px] overflow-hidden animate-in fade-in slide-in-from-bottom-2 sm:slide-in-from-top-2 duration-200"
+            className="fixed inset-0 z-10000 bg-white flex flex-col sm:absolute sm:inset-auto sm:right-0 sm:mt-2 sm:w-96 sm:rounded-2xl sm:shadow-xl sm:border sm:border-stone-200 sm:max-h-[520px] overflow-hidden animate-in fade-in slide-in-from-bottom-2 sm:slide-in-from-top-2 duration-200"
             role="dialog"
             aria-modal="true"
             aria-label="Notifications"

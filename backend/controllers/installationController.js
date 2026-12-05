@@ -1,6 +1,7 @@
 import Professional from "../models/professional.js";
 import InstallationBooking from "../models/installationBooking.js";
 import { sendSuccess, sendError } from "../utils/apiResponse.js";
+import { createNotificationRecord } from "./notificationController.js";
 
 // ==========================================
 // PROFESSIONALS CONTROLLERS
@@ -300,6 +301,14 @@ export const createInstallation = async (req, res, next) => {
     await booking.save();
     await booking.populate(["customer", "assignedProfessional"]);
 
+    await createNotificationRecord({
+      user: booking.customer?._id || booking.customer,
+      title: `Installation Booked: ${booking.bookingNumber}`,
+      message: `Your ${booking.serviceType} installation (${booking.bookingNumber}) has been scheduled.`,
+      type: "installation",
+      link: `/track?type=installation&id=${booking.bookingNumber}`,
+    });
+
     return sendSuccess(res, 201, "Installation booking created successfully", { booking });
   } catch (error) {
     next(error);
@@ -340,6 +349,14 @@ export const assignProfessional = async (req, res, next) => {
     await booking.save();
     await booking.populate(["customer", "assignedProfessional", "order"]);
 
+    await createNotificationRecord({
+      user: booking.customer?._id || booking.customer,
+      title: `Technician ${professional.name} Assigned`,
+      message: `${professional.name} is assigned to your installation ${booking.bookingNumber}.`,
+      type: "installation",
+      link: `/track?type=installation&id=${booking.bookingNumber}`,
+    });
+
     return sendSuccess(
       res,
       200,
@@ -377,6 +394,14 @@ export const updateInstallationStatus = async (req, res, next) => {
 
     await booking.save();
     await booking.populate(["customer", "assignedProfessional", "order"]);
+
+    await createNotificationRecord({
+      user: booking.customer?._id || booking.customer,
+      title: `Installation ${booking.bookingNumber}: ${status.replace(/_/g, " ")}`,
+      message: `Your installation booking ${booking.bookingNumber} is now ${status.replace(/_/g, " ")}.`,
+      type: "installation",
+      link: `/track?type=installation&id=${booking.bookingNumber}`,
+    });
 
     return sendSuccess(res, 200, `Booking status updated to ${status}`, { booking });
   } catch (error) {

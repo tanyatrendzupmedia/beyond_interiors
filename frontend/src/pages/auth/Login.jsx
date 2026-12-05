@@ -199,7 +199,7 @@ const Login = () => {
 
       {/* Forgot Password Modal Helper */}
       {forgotModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fadeIn">
+        <div className="fixed inset-0 z-10000 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fadeIn">
           <div className="bg-stone-900 border border-stone-700 rounded-2xl p-6 max-w-sm w-full space-y-4 text-white shadow-2xl">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center">
