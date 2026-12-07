@@ -62,6 +62,18 @@ export const NotificationProvider = ({ children }) => {
     }
   }, [authLoading, isAuthenticated, user, fetchNotifications]);
 
+  useEffect(() => {
+    const handleRefresh = () => {
+      if (isAuthenticated && user) {
+        fetchNotifications();
+      }
+    };
+    window.addEventListener("beyond_notifications_updated", handleRefresh);
+    return () => {
+      window.removeEventListener("beyond_notifications_updated", handleRefresh);
+    };
+  }, [isAuthenticated, user, fetchNotifications]);
+
   const unreadCount = isAuthenticated
     ? notifications.filter((n) => !n.read).length
     : 0;

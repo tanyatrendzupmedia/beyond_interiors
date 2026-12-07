@@ -24,6 +24,13 @@ export const notificationService = {
     await axiosClient.delete("/notifications");
     return [];
   },
+
+  async createNotification() {
+    // Notifications are persisted on the backend during order/installation actions;
+    // notify listeners to refresh from MongoDB.
+    window.dispatchEvent(new Event("beyond_notifications_updated"));
+    return null;
+  },
 };
 
 export default notificationService;
