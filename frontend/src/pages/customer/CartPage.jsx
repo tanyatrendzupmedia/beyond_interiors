@@ -24,6 +24,7 @@ import {
 import { useCart, useWishlist } from "../../context/CartWishlistContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { pincodeService } from "../../services/pincodeService.js";
+import { couponService } from "../../services/couponService.js";
 import { orderService } from "../../services/orderService.js";
 import { installationService } from "../../services/installationService.js";
 import { notificationService } from "../../services/notificationService.js";
@@ -185,23 +186,24 @@ const CartPage = () => {
   }, [selectedAddressIndex, user]);
 
   // Promo Code Validation
-  const handleApplyPromo = (e) => {
+  const handleApplyPromo = async (e) => {
     e.preventDefault();
     setPromoError("");
     const code = promoCode.trim().toUpperCase();
+    if (!code) {
+      setPromoError("Please enter a coupon code.");
+      return;
+    }
 
-    if (code === "BEYOND10") {
-      const discount = Math.round(cartSubtotal * 0.1);
-      setDiscountAmount(discount);
+    try {
+      const res = await couponService.validateCoupon(code, cartSubtotal);
+      setDiscountAmount(Number(res?.discountAmount || 0));
+      setPromoCode(res?.code || code);
       setPromoApplied(true);
-    } else if (code === "FIRSTHOME") {
-      const discount = 3000;
-      setDiscountAmount(discount);
-      setPromoApplied(true);
-    } else {
-      setPromoError(
-        "Invalid code. Try 'BEYOND10' for 10% architectural discount."
-      );
+    } catch (err) {
+      setPromoApplied(false);
+      setDiscountAmount(0);
+      setPromoError(err?.message || "Invalid or expired coupon code.");
     }
   };
 
@@ -279,6 +281,7 @@ const CartPage = () => {
         shippingFee: shippingAmount,
         installationTotal,
         discount: discountAmount,
+        couponCode: promoApplied ? promoCode.trim().toUpperCase() : "",
         totalAmount: finalPayable,
         expectedDeliveryDate: pincodeResult?.estimatedDays
           ? `Within ${pincodeResult.estimatedDays}`
@@ -335,6 +338,14 @@ const CartPage = () => {
       clearCart();
     } catch (err) {
       console.error("Order placement failed:", err);
+      const errMsg = err?.message || "Failed to place order. Please verify your details.";
+      if (/pin\s*code|delivery|installation service/i.test(errMsg)) {
+        setPincodeError(errMsg);
+      } else if (/coupon|minimum order|expired|usage limit/i.test(errMsg)) {
+        setPromoError(errMsg);
+        setPromoApplied(false);
+        setDiscountAmount(0);
+      }
     } finally {
       setIsSubmitting(false);
     }

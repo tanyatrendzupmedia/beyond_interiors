@@ -146,6 +146,33 @@ const orderSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    installationTotal: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    discount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    couponCode: {
+      type: String,
+      default: "",
+      trim: true,
+      uppercase: true,
+    },
+    couponDetails: {
+      code: { type: String, default: "" },
+      discountType: { type: String, default: "" },
+      discountValue: { type: Number, default: 0 },
+      discountAmount: { type: Number, default: 0 },
+    },
+    deliveryPincode: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     totalAmount: {
       type: Number,
       required: true,

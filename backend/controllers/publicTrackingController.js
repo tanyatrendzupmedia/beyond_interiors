@@ -3,7 +3,10 @@ import User from "../models/user.js";
 import Order from "../models/order.js";
 import InstallationBooking from "../models/installationBooking.js";
 import Professional from "../models/professional.js";
+import Pincode from "../models/pincode.js";
+import SupportTicket from "../models/supportTicket.js";
 import { sendSuccess, sendError } from "../utils/apiResponse.js";
+import { createNotificationRecord } from "./notificationController.js";
 
 /**
  * Curated list of turnkey installation services
@@ -292,63 +295,30 @@ export const bookPublicInstallation = async (req, res, next) => {
       return sendError(res, 400, "Preferred date is required.");
     }
 
-    // 1. Resolve Customer ID (from JWT cookie or auth header)
-    let customerId = null;
+    // 1. Require authenticated user
+    if (!req.user || !req.user._id) {
+      return sendError(res, 401, "Please sign in to book an installation service.");
+    }
+    const customerId = req.user._id;
 
-    let token = req.cookies?.token;
-    if (!token && req.headers?.authorization && req.headers.authorization.startsWith("Bearer ")) {
-      token = req.headers.authorization.split(" ")[1];
+    // 2. Validate PIN code & installation serviceability in MongoDB
+    const cleanPin = String(address?.pinCode || "").trim();
+    if (!/^[1-9][0-9]{5}$/.test(cleanPin)) {
+      return sendError(res, 400, "Please enter a valid 6-digit Indian PIN code.");
     }
 
-    if (token) {
-      try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        if (decoded && decoded.id) {
-          const authUser = await User.findById(decoded.id);
-          if (authUser) {
-            customerId = authUser._id;
-          }
-        }
-      } catch (err) {
-        // Token invalid or expired, continue to fallback
-      }
-    }
+    const pincodeRecord = await Pincode.findOne({
+      pincode: cleanPin,
+      isActive: true,
+      installationAvailable: true,
+    }).lean();
 
-    // 2. Fallback: Search user by email or phone
-    if (!customerId) {
-      const orConditions = [];
-      if (customerEmail && customerEmail.trim()) {
-        orConditions.push({ email: customerEmail.trim().toLowerCase() });
-      }
-      if (customerPhone && customerPhone.trim()) {
-        orConditions.push({ phone: customerPhone.trim() });
-      }
-
-      if (orConditions.length > 0) {
-        const existingUser = await User.findOne({ $or: orConditions });
-        if (existingUser) {
-          customerId = existingUser._id;
-        }
-      }
-    }
-
-    // 3. Fallback: If still no customer, assign to first active customer or create guest customer
-    if (!customerId) {
-      const firstCustomer = await User.findOne({ role: "customer" });
-      if (firstCustomer) {
-        customerId = firstCustomer._id;
-      } else {
-        const newCustomer = await User.create({
-          name: customerName?.trim() || "Valued Customer",
-          email: customerEmail?.trim().toLowerCase() || `guest_${Date.now()}@beyondinteriors.com`,
-          phone: customerPhone.trim(),
-          password: `guest_${Date.now()}`,
-          role: "customer",
-          status: "active",
-          isActive: true,
-        });
-        customerId = newCustomer._id;
-      }
+    if (!pincodeRecord) {
+      return sendError(
+        res,
+        400,
+        `Installation service is currently not available for PIN code ${cleanPin}.`
+      );
     }
 
     // 4. Generate unique booking number
@@ -380,6 +350,14 @@ export const bookPublicInstallation = async (req, res, next) => {
       .populate("order", "orderNumber totalAmount orderStatus")
       .lean();
 
+    await createNotificationRecord({
+      user: customerId,
+      title: `Installation Booked: ${newBooking.bookingNumber}`,
+      message: `Your ${newBooking.serviceType} booking (${newBooking.bookingNumber}) has been submitted.`,
+      type: "installation",
+      link: `/track?type=installation&id=${newBooking.bookingNumber}`,
+    });
+
     return sendSuccess(res, 201, "Installation service booked successfully!", {
       booking: populatedBooking,
     });
@@ -403,17 +381,28 @@ export const submitCustomerSupportTicket = async (req, res, next) => {
 
     const ticketNumber = `BI-SUP-${Date.now().toString().slice(-5)}`;
 
+    const ticket = await SupportTicket.create({
+      ticketNumber,
+      name: name.trim(),
+      email: email ? email.trim().toLowerCase() : "",
+      phone: phone.trim(),
+      category: category || "General Inquiry",
+      orderNumber: orderNumber || "N/A",
+      message: message.trim(),
+      status: "open",
+    });
+
     return sendSuccess(res, 201, "Support ticket created successfully", {
       ticket: {
-        ticketNumber,
-        name,
-        email,
-        phone,
-        category: category || "General Inquiry",
-        orderNumber: orderNumber || "N/A",
-        message,
-        status: "open",
-        createdAt: new Date(),
+        ticketNumber: ticket.ticketNumber,
+        name: ticket.name,
+        email: ticket.email,
+        phone: ticket.phone,
+        category: ticket.category,
+        orderNumber: ticket.orderNumber,
+        message: ticket.message,
+        status: ticket.status,
+        createdAt: ticket.createdAt,
         estimatedResponse: "Within 2 business hours",
       },
     });

@@ -11,6 +11,8 @@ import {
   Wrench,
   CalendarCheck,
   Image as ImageIcon,
+  MapPin,
+  Tag,
   X,
   LogOut,
 } from "lucide-react";
@@ -25,6 +27,8 @@ const navigationItems = [
   { name: "Orders", to: "/admin/orders", icon: ShoppingBag },
   { name: "Offline Payments", to: "/admin/payments", icon: CreditCard },
   { name: "Installations", to: "/admin/installations", icon: Wrench },
+  { name: "Pincodes", to: "/admin/pincodes", icon: MapPin },
+  { name: "Coupons", to: "/admin/coupons", icon: Tag },
   { name: "Homepage & Banners", to: "/admin/banners", icon: ImageIcon },
 ];
 

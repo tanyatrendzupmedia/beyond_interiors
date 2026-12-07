@@ -16,6 +16,7 @@ import {
   bookPublicInstallation,
   submitCustomerSupportTicket,
 } from "../controllers/publicTrackingController.js";
+import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -32,7 +33,7 @@ router.post("/reviews", createReview);
 
 // Installation Services & Booking
 router.get("/installations/services", getPublicInstallationServices);
-router.post("/installations/book", bookPublicInstallation);
+router.post("/installations/book", protect, bookPublicInstallation);
 
 // Live Order & Installation Tracking
 router.get("/tracking/order/:orderNumber", trackOrderByNumber);

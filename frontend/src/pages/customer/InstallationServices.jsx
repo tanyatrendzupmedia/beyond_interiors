@@ -29,6 +29,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { useNotifications } from "../../context/NotificationContext.jsx";
 import { installationService } from "../../services/installationService.js";
 import { notificationService } from "../../services/notificationService.js";
+import { pincodeService } from "../../services/pincodeService.js";
 
 const FALLBACK_SERVICES = [
   {
@@ -176,6 +177,8 @@ const InstallationServices = () => {
   });
   const [bookingLoading, setBookingLoading] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
+  const [pincodeError, setPincodeError] = useState("");
+  const [bookingError, setBookingError] = useState("");
 
   useEffect(() => {
     const fetchServices = async () => {
@@ -193,7 +196,13 @@ const InstallationServices = () => {
       : services.filter((s) => s.category.toLowerCase() === selectedCategory.toLowerCase());
 
   const handleOpenBooking = (service) => {
+    if (!isAuthenticated) {
+      navigate("/login?redirect=/services");
+      return;
+    }
     setActiveService(service);
+    setPincodeError("");
+    setBookingError("");
     setBookingForm((prev) => ({
       ...prev,
       name: user?.name || prev.name,
@@ -209,13 +218,32 @@ const InstallationServices = () => {
 
   const handleBookingSubmit = async (e) => {
     e.preventDefault();
+    setPincodeError("");
+    setBookingError("");
+    if (!isAuthenticated) {
+      navigate("/login?redirect=/services");
+      return;
+    }
     if (!bookingForm.name || !bookingForm.phone || !bookingForm.preferredDate) {
-      alert("Please provide your name, phone, and preferred date.");
+      setBookingError("Please provide your name, phone, and preferred date.");
+      return;
+    }
+    if (!pincodeService.isValidFormat(bookingForm.pinCode)) {
+      setPincodeError("Please enter a valid 6-digit Indian PIN code.");
       return;
     }
 
     setBookingLoading(true);
     try {
+      const pinCheck = await pincodeService.checkAvailability(bookingForm.pinCode);
+      if (!pinCheck.available || !pinCheck.installationAvailable) {
+        setPincodeError(
+          pinCheck.message ||
+            `Installation service is currently not available for PIN code ${bookingForm.pinCode}.`
+        );
+        return;
+      }
+
       const payload = {
         customer: {
           name: bookingForm.name,
@@ -252,17 +280,13 @@ const InstallationServices = () => {
       });
     } catch (err) {
       console.error(err);
-      // Fallback
-      const fallbackBooking = {
-        bookingNumber: `BI-INS-${Date.now().toString().slice(-6)}`,
-        serviceType: activeService?.title,
-        customerName: bookingForm.name,
-        preferredDate: bookingForm.preferredDate,
-        timeSlot: bookingForm.timeSlot,
-        address: { city: bookingForm.city },
-      };
-      setConfirmedBooking(fallbackBooking);
-      setBookingModalOpen(false);
+      const errMsg =
+        err?.message || "Failed to submit installation booking. Please try again.";
+      if (/pin\s*code|installation service/i.test(errMsg)) {
+        setPincodeError(errMsg);
+      } else {
+        setBookingError(errMsg);
+      }
     } finally {
       setBookingLoading(false);
     }
@@ -480,11 +504,21 @@ const InstallationServices = () => {
                   <input
                     type="text"
                     value={bookingForm.pinCode}
-                    onChange={(e) => setBookingForm({ ...bookingForm, pinCode: e.target.value })}
+                    onChange={(e) => {
+                      setBookingForm({ ...bookingForm, pinCode: e.target.value });
+                      if (pincodeError) setPincodeError("");
+                    }}
                     required
-                    className="w-full p-2.5 rounded-xl bg-stone-50 border border-stone-200"
+                    className={`w-full p-2.5 rounded-xl bg-stone-50 border ${
+                      pincodeError ? "border-rose-500" : "border-stone-200"
+                    }`}
                     placeholder="400001"
                   />
+                  {pincodeError && (
+                    <p className="text-[11px] text-rose-600 mt-1 font-medium">
+                      {pincodeError}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -500,6 +534,10 @@ const InstallationServices = () => {
                   className="w-full p-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:border-stone-900"
                 />
               </div>
+
+              {bookingError && (
+                <p className="text-xs text-rose-600 font-medium">{bookingError}</p>
+              )}
 
               <div className="pt-4 border-t border-stone-200 flex items-center justify-between">
                 <div>

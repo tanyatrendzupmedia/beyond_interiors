@@ -22,6 +22,8 @@ import InstallationList from "./pages/admin/InstallationList.jsx";
 import ProfessionalList from "./pages/admin/ProfessionalList.jsx";
 import BannerList from "./pages/admin/BannerList.jsx";
 import FeaturedProducts from "./pages/admin/FeaturedProducts.jsx";
+import PincodeList from "./pages/admin/PincodeList.jsx";
+import CouponList from "./pages/admin/CouponList.jsx";
 import NotificationsPage from "./pages/customer/NotificationsPage.jsx";
 import ShippingPolicy from "./pages/customer/ShippingPolicy.jsx";
 import ReturnPolicy from "./pages/customer/ReturnPolicy.jsx";
@@ -115,6 +117,8 @@ function App() {
                   <Route path="/admin/site-visits" element={<Navigate to="/admin/dashboard" replace />} />
                   <Route path="/admin/banners" element={<BannerList />} />
                   <Route path="/admin/featured" element={<FeaturedProducts />} />
+                  <Route path="/admin/pincodes" element={<PincodeList />} />
+                  <Route path="/admin/coupons" element={<CouponList />} />
                 </Route>
               </Route>
 

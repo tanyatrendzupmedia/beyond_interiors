@@ -27,6 +27,9 @@ import reviewRoutes from "./routes/reviewRoutes.js";
 import publicRoutes from "./routes/publicRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
+import cartWishlistRoutes from "./routes/cartWishlistRoutes.js";
+import pincodeRoutes from "./routes/pincodeRoutes.js";
+import couponRoutes from "./routes/couponRoutes.js";
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
@@ -120,6 +123,11 @@ app.use("/api", publicRoutes);
 // API Routes
 app.use("/api/ai", aiRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/cart-wishlist", cartWishlistRoutes);
+app.use("/api/pincodes", pincodeRoutes);
+app.use("/api/coupons", couponRoutes);
+app.use("/api/admin/pincodes", pincodeRoutes);
+app.use("/api/admin/coupons", couponRoutes);
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/orders", orderRoutes);

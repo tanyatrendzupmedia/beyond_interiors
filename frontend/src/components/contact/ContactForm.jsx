@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, Send, CheckCircle2, AlertCircle } from "lucide-react";
+import { submitSupportTicket } from "../../api/customerApi.js";
 
 const INITIAL_FORM = {
     name: "",
@@ -63,7 +64,13 @@ export default function ContactForm() {
 
         setStatus("submitting");
         try {
-            await new Promise((resolve) => setTimeout(resolve, 800));
+            await submitSupportTicket({
+                name: formData.name.trim(),
+                email: formData.email.trim(),
+                phone: formData.phone.trim(),
+                category: formData.interestedIn,
+                message: formData.message.trim(),
+            });
             setStatus("success");
             setFormData(INITIAL_FORM);
         } catch {

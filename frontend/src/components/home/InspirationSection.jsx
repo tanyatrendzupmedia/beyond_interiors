@@ -1,5 +1,6 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router";
+import { getPublicProducts } from "../../api/productApi.js";
 import {
   Tag,
   X,
@@ -277,10 +278,70 @@ export const INSPIRATION_ITEMS = [
 ];
 
 const InspirationSection = () => {
+  const [inspirationLooks, setInspirationLooks] = useState(INSPIRATION_ITEMS);
   const [selectedLook, setSelectedLook] = useState(null);
   const [activeHotspot, setActiveHotspot] = useState(null);
   const scrollContainerRef = useRef(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadRealProducts = async () => {
+      try {
+        const res = await getPublicProducts({ limit: 50 });
+        const realProducts = res?.data?.products || [];
+        if (!mounted || realProducts.length === 0) return;
+
+        let globalCursor = 0;
+        const mappedLooks = INSPIRATION_ITEMS.map((look) => {
+          const usedIdsInLook = new Set();
+          const updatedTags = look.taggedProducts.map((tag) => {
+            const catTarget = (tag.category || "").toLowerCase();
+            let match = realProducts.find(
+              (p) =>
+                !usedIdsInLook.has(p._id) &&
+                (p.category?.name || "").toLowerCase().includes(catTarget)
+            );
+            if (!match) {
+              match = realProducts.find((p) => !usedIdsInLook.has(p._id));
+            }
+            if (!match) {
+              match = realProducts[globalCursor % realProducts.length];
+            }
+            globalCursor += 1;
+            usedIdsInLook.add(match._id);
+
+            const priceVal =
+              match.variants?.[0]?.price ?? match.basePrice ?? 0;
+
+            return {
+              ...tag,
+              id: match._id,
+              name: match.name,
+              category: match.category?.name || tag.category,
+              price: `₹${Number(priceVal).toLocaleString("en-IN")}`,
+              link: `/products/${match._id}`,
+            };
+          });
+
+          return {
+            ...look,
+            taggedCount: updatedTags.length,
+            taggedProducts: updatedTags,
+          };
+        });
+
+        setInspirationLooks(mappedLooks);
+      } catch (err) {
+        console.error("Failed to load inspiration products:", err);
+      }
+    };
+
+    loadRealProducts();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   // Update progress bar on scroll
   const handleScroll = () => {
@@ -326,7 +387,7 @@ const InspirationSection = () => {
         className="flex gap-3 sm:gap-4 lg:gap-5 overflow-x-auto pb-4 scroll-smooth snap-x snap-mandatory no-scrollbar"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
-        {INSPIRATION_ITEMS.map((item) => (
+        {inspirationLooks.map((item) => (
           <div
             key={item.id}
             onClick={() => openLookModal(item)}

@@ -2,8 +2,11 @@ import mongoose from "mongoose";
 import Order from "../models/order.js";
 import Product from "../models/product.js";
 import InstallationBooking from "../models/installationBooking.js";
+import Pincode from "../models/pincode.js";
+import Coupon from "../models/coupon.js";
 import { sendSuccess, sendError } from "../utils/apiResponse.js";
 import { createNotificationRecord } from "./notificationController.js";
+import { validateAndComputeCoupon } from "./couponController.js";
 
 /**
  * @desc    Get all orders with rich filtering & pagination
@@ -319,6 +322,7 @@ export const createOrder = async (req, res, next) => {
       shippingFee,
       installationTotal,
       discount,
+      couponCode,
       totalAmount,
       expectedDeliveryDate,
       notes,
@@ -337,6 +341,35 @@ export const createOrder = async (req, res, next) => {
       !shippingAddress.pinCode
     ) {
       return sendError(res, 400, "Complete shipping address is required.");
+    }
+
+    // 1. Revalidate delivery & installation pincode against MongoDB
+    const cleanPin = String(shippingAddress.pinCode || "").trim();
+    if (!/^[1-9][0-9]{5}$/.test(cleanPin)) {
+      return sendError(res, 400, "Please enter a valid 6-digit Indian PIN code.");
+    }
+
+    const pincodeRecord = await Pincode.findOne({
+      pincode: cleanPin,
+      isActive: true,
+      deliveryAvailable: true,
+    }).lean();
+
+    if (!pincodeRecord) {
+      return sendError(
+        res,
+        400,
+        `Delivery is currently not available for PIN code ${cleanPin}.`
+      );
+    }
+
+    const hasInstallationRequest = items.some((it) => Boolean(it.includeInstallation));
+    if (hasInstallationRequest && !pincodeRecord.installationAvailable) {
+      return sendError(
+        res,
+        400,
+        `Installation service is currently unavailable for PIN code ${cleanPin}.`
+      );
     }
 
     let defaultProduct = null;
@@ -365,6 +398,63 @@ export const createOrder = async (req, res, next) => {
       });
     }
 
+    const computedSubtotal = sanitizedItems.reduce((acc, it) => acc + Number(it.subtotal || 0), 0);
+    const serverSubtotal = computedSubtotal > 0 ? computedSubtotal : Number(subtotal || 0);
+    const serverShippingFee = Math.max(0, Number(shippingFee || 0));
+    const serverInstallationTotal = Math.max(0, Number(installationTotal || 0));
+
+    // 2. Revalidate coupon against MongoDB & atomically increment usage count
+    let verifiedDiscount = 0;
+    let verifiedCouponCode = "";
+    let verifiedCouponDetails = {
+      code: "",
+      discountType: "",
+      discountValue: 0,
+      discountAmount: 0,
+    };
+
+    const rawCoupon = String(couponCode || "").trim().toUpperCase();
+    if (rawCoupon) {
+      const couponCheck = await validateAndComputeCoupon(rawCoupon, serverSubtotal);
+      if (!couponCheck.valid) {
+        return sendError(res, couponCheck.statusCode || 400, couponCheck.message);
+      }
+
+      // Atomic usage limit enforcement
+      const usageFilter =
+        couponCheck.coupon.usageLimit !== null
+          ? { _id: couponCheck.coupon._id, usedCount: { $lt: couponCheck.coupon.usageLimit } }
+          : { _id: couponCheck.coupon._id };
+
+      const incremented = await Coupon.findOneAndUpdate(
+        usageFilter,
+        { $inc: { usedCount: 1 } },
+        { returnDocument: "after" }
+      );
+
+      if (!incremented) {
+        return sendError(
+          res,
+          400,
+          `Coupon "${rawCoupon}" has reached its maximum usage limit.`
+        );
+      }
+
+      verifiedDiscount = couponCheck.discountAmount;
+      verifiedCouponCode = couponCheck.coupon.code;
+      verifiedCouponDetails = {
+        code: couponCheck.coupon.code,
+        discountType: couponCheck.coupon.discountType,
+        discountValue: couponCheck.coupon.discountValue,
+        discountAmount: couponCheck.discountAmount,
+      };
+    }
+
+    const serverTotalAmount = Math.max(
+      0,
+      serverSubtotal + serverShippingFee + serverInstallationTotal - verifiedDiscount
+    );
+
     const timestamp = Date.now().toString().slice(-6);
     const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
     const orderNumber = `BI-ORD-${timestamp}-${randomSuffix}`;
@@ -379,8 +469,8 @@ export const createOrder = async (req, res, next) => {
         street: shippingAddress.street.trim(),
         landmark: shippingAddress.landmark ? shippingAddress.landmark.trim() : "",
         city: shippingAddress.city.trim(),
-        state: shippingAddress.state ? shippingAddress.state.trim() : "Haryana",
-        pinCode: shippingAddress.pinCode.trim(),
+        state: shippingAddress.state ? shippingAddress.state.trim() : pincodeRecord.state,
+        pinCode: cleanPin,
       },
       orderStatus: "pending",
       offlinePayment: {
@@ -389,10 +479,17 @@ export const createOrder = async (req, res, next) => {
         amountReceived: 0,
         notes: offlinePayment?.notes || "Offline payment pending collection upon delivery.",
       },
-      subtotal: Number(subtotal || 0),
-      shippingFee: Number(shippingFee || 0),
-      totalAmount: Number(totalAmount || subtotal || 0),
-      expectedDeliveryDate: expectedDeliveryDate || "Within 4-7 business days",
+      subtotal: serverSubtotal,
+      shippingFee: serverShippingFee,
+      installationTotal: serverInstallationTotal,
+      discount: verifiedDiscount,
+      couponCode: verifiedCouponCode,
+      couponDetails: verifiedCouponDetails,
+      deliveryPincode: cleanPin,
+      totalAmount: serverTotalAmount,
+      expectedDeliveryDate:
+        expectedDeliveryDate ||
+        (pincodeRecord.estimatedDays ? `Within ${pincodeRecord.estimatedDays}` : "Within 4-7 business days"),
       notes: notes || "",
     });
 
